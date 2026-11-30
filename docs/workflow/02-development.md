@@ -905,3 +905,25 @@ Entry template:
   - Decisions the spec left open: the toggle label is "Show velocity as table" so it differs from the burndown toggle on the same page. "Last 6" is ordered by close time. The reports page does not subscribe to sprint events, so velocity updates on the next visit (refetch on mount), not live.
   - The burndown flow test fixture got a velocity stub because the reports page now requests it.
 - **Blocker:** none
+
+### KB-042 · Direct unit tests for `validateSessionToken`
+
+**Iteration 1 — 2026-11-30**
+
+- **Status at the end:** Ready for test
+- **What was done:**
+  - Added `apps/api/src/modules/auth/session.test.ts`, which calls `validateSessionToken` and `getSessionFromCookieHeader` directly with `now` injected, against the test PostgreSQL (database reset before each test). It uses a Prisma client with query events, as in `boards/board-performance.test.ts`.
+  - `validateSessionToken` cases: unknown token returns `null` with one SELECT and no write; valid session not due for renewal returns `renewed: false` and leaves `expiresAt` and `lastUsedAt` unchanged in the database; renewal exactly at and 1 ms past the `shouldRenew` threshold returns `renewed: true`, `expiresAt = sessionExpiry(now)` and `lastUsedAt = now` in the database; 1 ms before `expiresAt` is accepted; exactly at `expiresAt` and long expired return `null` and delete the row while another session of the same user stays; the returned `user` has exactly `id`, `email`, `name`, `createdAt`.
+  - Query budget: one statement without renewal, two (SELECT then UPDATE) with renewal.
+  - `getSessionFromCookieHeader`: no header (and empty header), header without the session cookie (no query run), valid cookie among other cookies.
+  - No production code changed; no bug found.
+- **Changed files:** `apps/api/src/modules/auth/session.test.ts`
+- **Migrations:** none
+- **Commit(s):** `c4c2132`
+- **Tests written by the developer:** API-package unit tests (13, real PostgreSQL) as listed above. API route, E2E and accessibility tests: n/a per the task.
+- **Local checks:** build ok · lint ok · typecheck ok · test ok (shared 215, web 366, api 536, root 4) · test:e2e not run (the task has no E2E tests)
+- **New dependencies (G9):** none
+- **Notes for the tester:**
+  - Prisma's client had to be generated (`prisma generate`, part of `pnpm build`) before the test file could import it; nothing to change in the repository.
+  - The two boundary cases for renewal use `lastUsedAt` exactly 24 h and 24 h + 1 ms before `now`; the expiry boundary follows `isExpired` (`expiresAt <= now` is expired).
+- **Blocker:** none

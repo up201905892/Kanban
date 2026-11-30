@@ -49,7 +49,7 @@ Statuses: `Proposed` → `Planned` → `In development` → `Ready for test` →
 | KB-039 | Card and column tombstones in the live board cache | Real time | Medium | KB-018 | Done |
 | KB-040 | Enforce the description length limit in the shared document | Real time | Medium | KB-019 | Done |
 | KB-041 | Forward arguments through `pnpm test:e2e` | Quality and delivery | Medium | KB-003 | Done |
-| KB-042 | Direct unit tests for `validateSessionToken` | Authentication and workspaces | Low | KB-005, KB-028 | In development |
+| KB-042 | Direct unit tests for `validateSessionToken` | Authentication and workspaces | Low | KB-005, KB-028 | Ready for test |
 | KB-043 | Re-check that the room's resource still exists after a WebSocket join | Real time | Medium | KB-033 | Done |
 | KB-044 | Screen-reader spot check with NVDA + Chrome (done by João) | Quality and delivery | Medium | KB-030 | Proposed |
 | KB-045 | Verify the production image and run the backup drill (done by João) | Quality and delivery | Medium | KB-031 | Proposed |
@@ -1813,6 +1813,7 @@ Task template (copy for each new task):
 - 2026-11-20 · planner · created as Proposed · item (3) of the 2026-11-19 follow-ups (KB-028 tester note: `validateSessionToken` has no direct unit test)
 - 2026-11-20 · planner · Proposed → Planned · approved by João (approvals.md, 2026-11-20, Answer "2026-11-19 follow-ups": "Plan … (3) unit test for validateSessionToken")
 - 2026-11-30 · developer · Planned → In development · started
+- 2026-11-30 · developer · In development → Ready for test · commit c4c2132
 
 ### KB-043 · Re-check that the room's resource still exists after a WebSocket join
 
