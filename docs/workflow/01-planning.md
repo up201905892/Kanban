@@ -49,7 +49,7 @@ Statuses: `Proposed` → `Planned` → `In development` → `Ready for test` →
 | KB-039 | Card and column tombstones in the live board cache | Real time | Medium | KB-018 | Done |
 | KB-040 | Enforce the description length limit in the shared document | Real time | Medium | KB-019 | Done |
 | KB-041 | Forward arguments through `pnpm test:e2e` | Quality and delivery | Medium | KB-003 | Done |
-| KB-042 | Direct unit tests for `validateSessionToken` | Authentication and workspaces | Low | KB-005, KB-028 | Passed |
+| KB-042 | Direct unit tests for `validateSessionToken` | Authentication and workspaces | Low | KB-005, KB-028 | Done |
 | KB-043 | Re-check that the room's resource still exists after a WebSocket join | Real time | Medium | KB-033 | Done |
 | KB-044 | Screen-reader spot check with NVDA + Chrome (done by João) | Quality and delivery | Medium | KB-030 | Proposed |
 | KB-045 | Verify the production image and run the backup drill (done by João) | Quality and delivery | Medium | KB-031 | Proposed |
@@ -1816,6 +1816,7 @@ Task template (copy for each new task):
 - 2026-11-30 · developer · In development → Ready for test · commit c4c2132
 - 2026-11-30 · tester · Ready for test → In test · testing started
 - 2026-11-30 · tester · In test → Passed · report 1 in 03-testing.md, all criteria verified, zero failures
+- 2026-11-30 · finisher · Passed → Done · definition of done met; CHANGELOG updated, no API, env or ADR changes needed
 
 ### KB-043 · Re-check that the room's resource still exists after a WebSocket join
 

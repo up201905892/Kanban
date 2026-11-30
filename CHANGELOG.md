@@ -45,6 +45,7 @@ All notable changes to this project are recorded here, in the format of [Keep a 
 ### Changed
 
 - Deleting a column that still has cards now asks where the cards should go and moves them to the end of that column instead of losing them (KB-012).
+- For people working on the project: the log-in session check that every request and live connection goes through now has direct tests for expiry, renewal and the returned fields; the app itself behaves the same (KB-042).
 
 ### Fixed
 

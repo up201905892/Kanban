@@ -352,6 +352,16 @@ Entry template:
 - **Test note:** the tester did not run `prisma migrate reset --force` (Prisma AI-safety guard needs explicit user consent); no migration in this task.
 - **Lessons:** velocity is not live, it updates on the next visit of the Reports page (refetch on mount); the response carries an extra sprint `id`. Possible suggestion for the planner: subscribe the Reports page to sprint events. No TODO found in the task's code; no secret found. Milestone "Reports and history" reached (KB-024, KB-025, KB-026).
 
+### KB-042 · Direct unit tests for `validateSessionToken` — done on 2026-11-30
+
+- **Approving test report:** Report 1 (2026-11-30), commit c4c2132 (the later commits only change workflow records; no production code changed after it)
+- **Development iterations:** 1
+- **Delivered:** `apps/api/src/modules/auth/session.test.ts` (13 tests on the real PostgreSQL, `now` injected): unknown token, no renewal, renewal at and 1 ms past the threshold, expiry boundary (`expiresAt <= now` is expired) with deletion of the expired row only, exact user keys, query budget (1 statement, 2 with renewal) and `getSessionFromCookieHeader` cases. No production code changed; no bug found.
+- **CHANGELOG:** "Changed: For people working on the project: the log-in session check that every request and live connection goes through now has direct tests for expiry, renewal and the returned fields; the app itself behaves the same (KB-042)."
+- **Documentation:** no new endpoints, messages or environment variables; no ADR required; no migrations; no new dependencies
+- **Test note:** the tester did not run `prisma migrate reset --force` (Prisma AI-safety guard needs explicit user consent); no migration in this task.
+- **Lessons:** the test file creates its own Prisma client with query events and disconnects it in `afterAll`. No TODO found in the task's code; no secret found (the password hash is a fake string). Every task of the "Authentication and workspaces" phase is now Done, including the follow-ups KB-038 and KB-042.
+
 ## Milestones
 
 <!-- The finisher records here when an MVP phase is fully Done (e.g. "Foundations done — 2026-11-04"). -->
@@ -361,3 +371,4 @@ Entry template:
 - Sprints done — 2026-11-17 (KB-022, KB-023)
 - Real time done — 2026-11-26 (KB-016, KB-017, KB-018, KB-019, KB-020, KB-021, KB-033, KB-037, KB-039, KB-040, KB-043)
 - Reports and history done — 2026-11-27 (KB-024, KB-025, KB-026)
+- Authentication and workspaces follow-ups done — 2026-11-30 (KB-038, KB-042)
