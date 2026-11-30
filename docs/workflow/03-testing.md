@@ -1523,3 +1523,36 @@ Neither has an exception in the criteria (only the local `docker run` step does)
 1. `prisma migrate reset --force` was not run (Prisma AI-safety guard needs explicit user consent); no migration in this task.
 2. The response also carries a sprint `id` (extra to the spec); harmless.
 3. Velocity is not live; it updates on the next visit.
+
+## KB-042 · Direct unit tests for `validateSessionToken`
+
+**Report 1 — 2026-11-30 — Passed**
+
+- **Commit tested:** `c4c2132` (with record commit `6db75df`; both in `develop` history; the only uncommitted change was the status change in Planning). PostgreSQL available. No tester test commit.
+
+| Check | Command or method | Result |
+| --- | --- | --- |
+| Build | `pnpm build` | ✔ |
+| Lint | `pnpm lint` | ✔ |
+| Types | `pnpm typecheck` | ✔ |
+| Unit and API | `pnpm test` (shared 215, web 366, api 536, root 4, all green) | ✔ |
+| E2E | `pnpm test:e2e` (64 passed, 2.2 min) | ✔ |
+| Database | No migration; the tests run against the real test PostgreSQL | ✔ (n/a) |
+| Real time | Not touched | n/a |
+| Accessibility | Not touched (tests only) | n/a |
+
+**Acceptance criteria:**
+- [x] `apps/api/src/modules/auth/session.test.ts` calls `validateSessionToken` directly with `now` injected, on the real PostgreSQL; `resetDatabase` runs in `beforeEach` (read the file).
+- [x] Cases: unknown token (null, one SELECT, other row untouched); not due for renewal (`renewed: false`, `expiresAt` and `lastUsedAt` unchanged in the DB); renewal at and 1 ms past the threshold (`renewed: true`, `expiresAt = sessionExpiry(now)`, `lastUsedAt = now` in the DB); 1 ms before `expiresAt` accepted; exactly at `expiresAt` and long expired return null, row deleted, other session of the same user kept; user keys exactly `id`, `email`, `name`, `createdAt`. Compared with `session.ts` and `isExpired` semantics; assertions are real.
+- [x] Query budget: Prisma query events count 1 statement without renewal, 2 (SELECT then UPDATE) with renewal.
+- [x] `getSessionFromCookieHeader`: no or empty header, header without the session cookie (no query), valid cookie among others.
+- [x] No production code changed (commit touches only the test file).
+- [x] Common criteria G1, G8: all checks green; no secrets (fake hash string).
+
+**Required tests:** unit cases all present and non-trivial; API, E2E, accessibility n/a per the task.
+
+**Failures:** none.
+
+**Observations (not failures):**
+1. `prisma migrate reset --force` was not run (Prisma AI-safety guard needs explicit user consent); no migration in this task.
+2. The test file creates its own Prisma client; it is disconnected in `afterAll`.
