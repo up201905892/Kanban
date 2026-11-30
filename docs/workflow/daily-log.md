@@ -16,6 +16,19 @@ Template:
 - **Next step:** …
 -->
 
+## 2026-11-30
+
+- **Decisions for João:**
+  - **The plan is stalled until you approve.** No `Planned` task can be developed now. Add `Approve | KB-030, KB-031` to `approvals.md` to resume them (KB-032 waits on KB-031). Other `Proposed` tasks you can approve: KB-046, KB-047, KB-048, KB-049.
+  - **Unfilled answer:** the `Answer | KB-031` line of 2026-11-26 still has template placeholders (image build, app works, backup drill). Add a new line with the real values.
+  - **Optional:** `prisma migrate reset --force` still needs your consent (Prisma's AI-safety guard). KB-042 has no migration, so nothing is waiting on it.
+- **Done:** KB-042 (direct tests for `validateSessionToken`)
+- **Tested:** KB-042 (Passed; build, lint, typecheck, unit/API and E2E all green, 64 E2E passed)
+- **Developed:** KB-042 (whole cycle today; the tests found no bug and production code is unchanged)
+- **Proposals awaiting approval:** KB-027 (waits for `@up201905892/ui` on npm), KB-030, KB-031, KB-044, KB-045 (both yours), KB-046, KB-047, KB-048, KB-049. No new proposals: the `Proposed` backlog is already large.
+- **Rule violations found:** none
+- **Next step:** nothing to develop until you approve tasks.
+
 ## 2026-11-27
 
 - **Decisions for João:**
