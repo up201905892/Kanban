@@ -16,6 +16,19 @@ Template:
 - **Next step:** …
 -->
 
+## 2026-12-03
+
+- **Decisions for João:**
+  - **The plan is still stalled until you approve.** `approvals.md` has had no new lines since 2026-11-26. Add `Approve | KB-030, KB-031` to resume them (KB-032 waits on KB-031). Other `Proposed` tasks you can approve: KB-046, KB-047, KB-048, KB-049.
+  - **Unfilled answer:** the `Answer | KB-031` line of 2026-11-26 still has template placeholders (image build, app works, backup drill). Add a new line with the real values.
+  - **Yours, not agent work:** KB-044 (NVDA spot check) and KB-045 (production image and backup drill).
+- **Done:** none
+- **Tested:** none (no task `Ready for test`)
+- **Developed:** none (the only `Planned` task, KB-032, depends on KB-031, which is `Proposed`)
+- **Proposals awaiting approval:** KB-027 (waits for `@up201905892/ui` on npm), KB-030, KB-031, KB-044, KB-045, KB-046, KB-047, KB-048, KB-049. No new proposals: the `Proposed` backlog is already large.
+- **Rule violations found:** none
+- **Next step:** nothing to develop until you approve tasks.
+
 ## 2026-12-02
 
 - **Decisions for João:**
