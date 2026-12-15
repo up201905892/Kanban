@@ -362,6 +362,15 @@ Entry template:
 - **Test note:** the tester did not run `prisma migrate reset --force` (Prisma AI-safety guard needs explicit user consent); no migration in this task.
 - **Lessons:** the test file creates its own Prisma client with query events and disconnects it in `afterAll`. No TODO found in the task's code; no secret found (the password hash is a fake string). Every task of the "Authentication and workspaces" phase is now Done, including the follow-ups KB-038 and KB-042.
 
+### KB-030 · Accessibility audit and fixes — done on 2026-12-15
+
+- **Approving test report:** Report 2 (2026-12-15), commit b8cdf63 (the later commits only change workflow records; no production code changed after it). Report 1 (2026-11-23) Failed on the NVDA criterion, which João's Change of 2026-11-26 moved to KB-044.
+- **Development iterations:** 2
+- **Delivered:** `docs/accessibility-audit.md` (WCAG 2.2 AA checklist per screen, keyboard-only walkthrough, contrast, D9 card pattern and SC 2.5.7, fixes F1 to F3, open items O1 to O4 mapped to KB-044, KB-047, KB-048 and KB-027; no screen-reader result claimed); `e2e/accessibility.spec.ts` (axe sweep of every route, 360 px reflow, page titles, keyboard-only critical path); fixes F1 (page-level error states render the page `h1`), F2 (members table scrolls in its own labelled region) and F3 (`useHeadingTitle` sets the document title from the `h1`).
+- **CHANGELOG:** "Changed: The app was checked against WCAG 2.2 level AA ... (KB-030)." and "Fixed: Accessibility fixes from the audit: every page now has a title that matches its heading ... (KB-030)."
+- **Documentation:** no new endpoints, messages or environment variables; no ADR required; no migrations; no new dependencies
+- **Lessons:** open items remain with their own tasks: NVDA + Chrome check (KB-044, João), target-size check (KB-047), skip to column (KB-048), re-audit after adopting the design system (KB-027). The "Decisions for João" entry in the daily log is not tester-owned and was not verified. No TODO found in the task's code; no secret found. Milestone "Quality and delivery" not reached (KB-031, KB-032 and KB-044 to KB-047 are still open).
+
 ## Milestones
 
 <!-- The finisher records here when an MVP phase is fully Done (e.g. "Foundations done — 2026-11-04"). -->

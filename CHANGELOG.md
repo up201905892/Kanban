@@ -44,11 +44,13 @@ All notable changes to this project are recorded here, in the format of [Keep a 
 
 ### Changed
 
+- The app was checked against WCAG 2.2 level AA: every page passes an automated accessibility scan, fits a 360 px wide screen and can be used for the main card tasks (create, move, open, edit, close) with the keyboard alone; `docs/accessibility-audit.md` lists the result per screen, and the checks that still need a person or more work (a screen-reader session, target sizes, skipping between columns) are planned as separate tasks (KB-030).
 - Deleting a column that still has cards now asks where the cards should go and moves them to the end of that column instead of losing them (KB-012).
 - For people working on the project: the log-in session check that every request and live connection goes through now has direct tests for expiry, renewal and the returned fields; the app itself behaves the same (KB-042).
 
 ### Fixed
 
+- Accessibility fixes from the audit: every page now has a title that matches its heading, pages that show an error also show their main heading, and the members table scrolls on its own on small screens instead of making the whole page scroll sideways (KB-030).
 - Live connections no longer stay open on something that was deleted while they were connecting: if a project, card or workspace is deleted at the moment someone joins its live room, that connection is now closed instead of staying attached (KB-043).
 - A card that someone moves no longer jumps back to its old column when your board reloads at the same moment: a reload that is older than a live change no longer overwrites it (KB-029).
 - For people working on the project: `pnpm test:e2e` now passes options such as a test file, `--repeat-each` or `--retries` to Playwright, with or without a `--` before them, instead of running the whole suite and ignoring them (KB-041).
