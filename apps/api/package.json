@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "prisma generate && tsx watch src/server.ts",
     "build": "prisma generate && tsc -p tsconfig.build.json",
-    "start": "node dist/server.js",
+    "start": "node dist/start.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "generate": "prisma generate",

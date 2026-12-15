@@ -4,7 +4,7 @@
 #   docker build -t kanban .
 #   docker run --rm -p 8080:8080 --env-file .env.production kanban
 #
-# Exactly one instance may run: Yjs rooms live in memory (ADR 0005).
+# Exactly one instance may run: Yjs rooms live in memory (ADR 0005). Render injects PORT.
 
 # ---- build: install everything, build shared + api + web, keep production dependencies only ----
 FROM node:22-slim AS build
@@ -27,7 +27,7 @@ RUN pnpm build \
  && pnpm --filter @kanban/api deploy --prod --legacy /out/api \
  && rm -rf /out/api/src \
  # pnpm skips the Prisma install scripts, so fetch the schema engine now: the pre-deploy
- # `prisma migrate deploy` then needs no network access.
+ # `prisma migrate deploy` at container start needs no network access.
  && cd /out/api && node node_modules/prisma/build/index.js version
 
 # ---- runtime ----
@@ -46,5 +46,7 @@ COPY --from=build --chown=node:node /repo/apps/web/dist /app/web
 USER node
 EXPOSE 8080
 # Exec form: node is PID 1 and receives SIGTERM itself, so the graceful shutdown (pending
-# collaborative edits flushed, sockets closed with 1012) runs on every redeploy.
-CMD ["node", "dist/server.js"]
+# collaborative edits flushed, sockets closed with 1012) runs on every redeploy. The start entry
+# first runs `prisma migrate deploy` as a child process, then starts the server in the same
+# process; a failed migration exits non-zero without listening.
+CMD ["node", "dist/start.js"]

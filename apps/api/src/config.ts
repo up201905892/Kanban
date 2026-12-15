@@ -13,7 +13,7 @@ const baseConfigSchema = z.object({
   WEB_ORIGIN: z.url({ error: 'must be a valid URL' }).default('http://localhost:5173'),
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   /**
-   * Number of reverse proxies in front of the api whose `X-Forwarded-For` is trusted (Railway: 1).
+   * Number of reverse proxies in front of the api whose `X-Forwarded-For` is trusted (Render: 1, see docs/deployment.md).
    * 0 or unset means off: `request.ip` is always the socket address.
    */
   TRUST_PROXY: z.preprocess(

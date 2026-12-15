@@ -1,5 +1,5 @@
 import { spawn, type ChildProcess } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync, statSync } from 'node:fs';
 import { createServer, type AddressInfo } from 'node:net';
 import { fileURLToPath } from 'node:url';
 import type { FastifyInstance } from 'fastify';
@@ -25,10 +25,11 @@ import { resetDatabase } from './test-utils/reset-database.js';
 
 /**
  * KB-031: real signal delivery. KB-017 and KB-019 only call `gracefulShutdown` directly; here the
- * built server runs as a child process (`node dist/server.js`, no shell in between) and receives
- * a real SIGTERM, as Railway sends on every redeploy. Needs `pnpm build` first.
+ * built start entry runs as a child process (`node dist/start.js`, no shell in between) and
+ * receives a real SIGTERM, as Render sends on every redeploy and before a free service sleeps.
+ * Needs `pnpm build` first.
  */
-const SERVER = fileURLToPath(new URL('../dist/server.js', import.meta.url));
+const SERVER = fileURLToPath(new URL('../dist/start.js', import.meta.url));
 const prisma = createPrismaClient(process.env['DATABASE_URL'] ?? '');
 let helper: FastifyInstance;
 let child: ChildProcess | undefined;
@@ -71,7 +72,10 @@ const waitFor = async (check: () => boolean | Promise<boolean>, ms = 10_000): Pr
   throw new Error('condition not met in time');
 };
 
-function startServer(port: number): { output: () => string; exit: Promise<number | null> } {
+function startServer(
+  port: number,
+  databaseUrl = process.env['DATABASE_URL'] ?? '',
+): { output: () => string; exit: Promise<number | null> } {
   child = spawn(process.execPath, [SERVER], {
     env: {
       ...process.env,
@@ -79,7 +83,7 @@ function startServer(port: number): { output: () => string; exit: Promise<number
       PORT: String(port),
       HOST: '127.0.0.1',
       WEB_ORIGIN: TEST_ORIGIN,
-      DATABASE_URL: process.env['DATABASE_URL'] ?? '',
+      DATABASE_URL: databaseUrl,
       SESSION_SECRET: process.env['SESSION_SECRET'] ?? '',
     },
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -195,5 +199,83 @@ describe('SIGTERM on the built server (process level)', () => {
     expect(rebuilt.getText(DESCRIPTION_TEXT_NAME).toString()).toBe(edit);
     const row = await prisma.card.findUniqueOrThrow({ where: { id: card.id } });
     expect(row.description).toBe(edit);
+  }, 30_000);
+});
+
+describe('start entry: migrations at container start', () => {
+  const migrationsDir = fileURLToPath(new URL('../prisma/migrations/', import.meta.url));
+  const scratchName = 'kanban_start_entry_test';
+  const urlFor = (database: string): string => {
+    const url = new URL(process.env['DATABASE_URL'] ?? '');
+    url.pathname = `/${database}`;
+    return url.toString();
+  };
+
+  const listening = async (port: number): Promise<boolean> => {
+    try {
+      await fetch(`http://127.0.0.1:${port}/health`);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  it('applies a pending migration before /health/ready answers 200', async () => {
+    await prisma.$executeRawUnsafe(`DROP DATABASE IF EXISTS ${scratchName} WITH (FORCE)`);
+    await prisma.$executeRawUnsafe(`CREATE DATABASE ${scratchName}`);
+    const scratch = createPrismaClient(urlFor(scratchName));
+    try {
+      const port = await freePort();
+      const server = startServer(port, urlFor(scratchName));
+      let status = 0;
+      await waitFor(async () => {
+        try {
+          status = (await fetch(`http://127.0.0.1:${port}/health/ready`)).status;
+          return true;
+        } catch {
+          return false;
+        }
+      }, 40_000);
+      expect(status, server.output()).toBe(200);
+      const expected = readdirSync(migrationsDir).filter((n) =>
+        statSync(`${migrationsDir}${n}`).isDirectory(),
+      );
+      const applied = await scratch.$queryRaw<
+        { name: string }[]
+      >`select migration_name as name from _prisma_migrations where finished_at is not null`;
+      expect(applied.map((r) => r.name).sort()).toEqual(expected.sort());
+
+      expect(child?.kill('SIGTERM')).toBe(true);
+      expect(await server.exit).toBe(0);
+    } finally {
+      await scratch.$disconnect();
+      await prisma.$executeRawUnsafe(`DROP DATABASE IF EXISTS ${scratchName} WITH (FORCE)`);
+    }
+  }, 60_000);
+
+  it('exits non-zero without listening when the database is unreachable', async () => {
+    const port = await freePort();
+    const unreachable = new URL(process.env['DATABASE_URL'] ?? '');
+    unreachable.hostname = '127.0.0.1';
+    unreachable.port = String(await freePort()); // nothing listens there
+    const server = startServer(port, unreachable.toString());
+    const code = await server.exit;
+    expect(code, server.output()).not.toBe(0);
+    expect(code).not.toBeNull();
+    expect(await listening(port)).toBe(false);
+    expect(server.output()).toContain('server was not started');
+  }, 60_000);
+
+  it('exits non-zero before touching the database when the configuration is invalid', async () => {
+    const port = await freePort();
+    child = spawn(process.execPath, [SERVER], {
+      env: { ...process.env, PORT: String(port), SESSION_SECRET: 'short' },
+      stdio: 'ignore',
+    });
+    const code = await new Promise<number | null>((resolve) =>
+      child?.once('exit', (c) => resolve(c)),
+    );
+    expect(code).toBe(1);
+    expect(await listening(port)).toBe(false);
   }, 30_000);
 });

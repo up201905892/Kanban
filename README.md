@@ -75,7 +75,7 @@ Agents never deploy. The last MVP phase prepares a Dockerfile and a file in `doc
 Defined in `.claude/settings.json`:
 
 - no push, branch switching, `reset` or `rebase`;
-- no package publishing or deploys (Fly, Vercel, Railway and Render CLIs blocked);
+- no package publishing or deploys (deploy-platform CLIs blocked);
 - no reading or editing `.env` files;
 - no editing `CLAUDE.md`, `.claude/`, `.github/` or `approvals.md`.
 
