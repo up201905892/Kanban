@@ -1587,3 +1587,45 @@ Neither has an exception in the criteria (only the local `docker run` step does)
 **Observations (not failures):**
 1. `prisma migrate reset --force` was not run (Prisma AI-safety guard needs explicit user consent); no migration in this task.
 2. The test file creates its own Prisma client; it is disconnected in `afterAll`.
+
+## KB-031 · Deploy preparation for Render
+
+**Report 2 — 2026-12-15 — Passed** (retest on the revised Render specification; report 1 above is for the Railway version)
+
+- **Commit tested:** `e5e7b40` (with record commit `ee3563f`; both in `develop` history; the only uncommitted change was the status update in Planning). PostgreSQL available. Tester test commits: none.
+
+| Check | Command or method | Result |
+| --- | --- | --- |
+| Build | `pnpm build` | ✔ |
+| Lint | `pnpm lint` | ✔ |
+| Types | `pnpm typecheck` | ✔ |
+| Unit and API | `pnpm test` (shared 215, web 366, api 544, root 10, all green; includes `migrate.test.ts`, `render-blueprint.test.ts`, the start-entry cases of `process-shutdown.integration.test.ts`) | ✔ |
+| E2E | `pnpm test:e2e` (64 passed, 2.3 min, includes `@smoke`) | ✔ |
+| Database | No schema change. The start-entry test applies all 11 migrations to an empty scratch database (`kanban_start_entry_test`) before `/health/ready` answers 200. `prisma migrate reset --force` was not run (Prisma's consent guard in unattended runs); not worked around. | ✔ |
+| Docker | Out of scope (KB-045); not run | n/a |
+| Real time | Process-level SIGTERM test on the built `dist/start.js` passes (exit 0, close `1012`, edit in the document tables and `Card.description`) | ✔ |
+| Accessibility | No UI change | n/a |
+
+**Acceptance criteria:**
+- [x] Dockerfile and `.dockerignore`: read. Multi-stage on `node:22-slim`, corepack pnpm from `packageManager`, `pnpm deploy --prod --legacy`, user `node`, `PORT` default 8080 (Render injects its own), api serves web build on the same origin. Static files, SPA fallback and A1 404 for `/api` are covered by `deploy.test.ts` and were seen live (see the no-Docker run). Image build and size: KB-045.
+- [x] Migrations at start, `node` keeps the signal: `apps/api/src/start.ts` runs `prisma migrate deploy` through `lib/migrate.ts` as a child, imports `server.js` in the same process only on exit 0, exits 1 otherwise. `CMD ["node", "dist/start.js"]` is exec form. `migrate.test.ts` covers exit 0, non-zero, missing command, SIGTERM during the migration (child stopped, `terminated`) and listener cleanup. Observed live: against an up-to-date database Prisma printed "No pending migrations to apply" and the server started.
+- [x] Process-level test: real SIGTERM through the start entry (exit 0, `1012`, edit stored and projected), pending migration applied before `/health/ready` 200 (scratch database), unreachable database exits non-zero without listening, invalid configuration exits 1. All non-trivial and passing. (The SIGTERM-during-migration case is covered at unit level with an injected signal source, not by a real signal; the criterion only requires the three process-level cases listed.)
+- [x] `render.yaml`: service `kanban` (docker, `./Dockerfile`, free, `develop`, `numInstances: 1`, `/health/ready`, `autoDeployTrigger: checksPass`), database `kanban-db` (free, PostgreSQL 17), `DATABASE_URL` from `kanban-db` `connectionString`, `SESSION_SECRET` `generateValue`, `WEB_ORIGIN` `sync: false`, `TRUST_PROXY` `'1'`, no secrets. `railway.json` deleted. `docs/deployment.md` explains linking the Blueprint to existing services. The field names match Render's Blueprint reference as far as I know it; there was no network access to confirm (same limit as the developer), so the first apply by João is the real validation.
+- [x] No deploy workflow: no `docs/deploy/` directory, nothing in `.github/` touched.
+- [x] Hardening: helmet and CSP (seen live: same-origin plus `ws://` origin, `object-src 'none'`, `frame-ancestors 'none'`; no HSTS over an http origin), 1 MiB body limit, https-only production `WEB_ORIGIN`, `Secure` cookies; tests in `deploy.test.ts` and `config.test.ts` pass.
+- [x] `TRUST_PROXY`: validated hop count, default off, in `.env.example` and `docs/deployment.md` with the Render recommendation (`1`), the reason and how João confirms it in KB-045; rate-limit buckets on, spoofed header, off and 0 tested.
+- [x] Dummy argon2 hash warmed in `onReady`: test passes.
+- [x] `docs/deployment.md`: variables table, Blueprint and manual setup, migrations (automatic and by hand), free-plan limits (sleep, cold start, database expiry, no managed backups, one instance), operator password reset against the external URL, rollback; "Verify the image locally" and the backup drill kept for KB-045.
+- [x] ADR 0005 updated: Render free plan with the service names, Railway under "Alternatives considered" with the reason, Consequences for free-plan limits, start-up migrations and auto-deploy after CI, reference to D4 revised.
+- [~] No Railway leftovers: `grep -rilI railway` (excluding `node_modules`, `.git`, build output) finds `CHANGELOG.md`, `docs/workflow/*` and ADR 0005 line 30 (inside "Alternatives considered"), all allowed, plus **`.claude/settings.json` line 34 `"Bash(railway *)"`**. Read strictly, the criterion lists no exception for that file, so it is not literally met. It is João's file (agents cannot change it) and the task owner instructed that it be treated as a known exception when the rest is clean. Accepted on that basis, **flagged for João**: remove the line (or accept the exception) so the grep is clean. Everything else is clean (`README.md`, `.env.example`, `config.ts`, ADR 0002 and the Dockerfile no longer name Railway). Minor wording left over: the Dockerfile comment on line 29 still says "pre-deploy `prisma migrate deploy`" (cosmetic).
+- [x] Verification without Docker, repeated by me: `pnpm --filter @kanban/api deploy --prod --legacy <dir>`, `src` removed, then `node dist/start.js` with `NODE_ENV=production`, `WEB_DIST_DIR`, `WEB_ORIGIN=http://127.0.0.1:8099`, `PORT=8099`, `TRUST_PROXY=1` and the test database. Result: "11 migrations found... No pending migrations to apply", `/health/ready` 200, `/workspaces/x` 200 `text/html`, `/api/nope` and `/assets/missing.js` A1 404 JSON, `/health` 200, CSP present, `BASE_URL=http://127.0.0.1:8099 pnpm test:e2e --grep @smoke` 1 passed, SIGTERM logged "shutting down" and exit code 0. The temporary folder was deleted afterwards.
+- [x] Common criteria G1, G6, G7, G9: all checks green; `.env.example` and `docs/deployment.md` document the variables; the only new dependency is `yaml` 2.9.1 (dev, ISC, for the Blueprint test), justified in the development entry.
+
+**Required tests:** unit (config https and `TRUST_PROXY`, dummy hash, Blueprint parse), API (static, SPA fallback, A1 404, headers, rate-limit buckets on and off), process-level (start entry cases), E2E `@smoke` runnable against `BASE_URL`: all present, assert the requested behaviour, not trivial. Accessibility n/a.
+
+**Failures:** none.
+
+**Observations (not failures):**
+1. `.claude/settings.json` `Bash(railway *)`: see the criterion above; needs João.
+2. Render-specific facts cannot be checked offline: the Blueprint field names (notably `autoDeployTrigger: checksPass`), the free-plan sleep time (about 15 minutes), the database expiry (30 days) and `TRUST_PROXY=1` for Render's proxy. They are marked "check the current plan page" in `docs/deployment.md`, and KB-045 and the first Blueprint apply will confirm them.
+3. A real SIGTERM while `prisma migrate deploy` runs is tested only with an injected signal source; the behaviour is simple (child killed, exit 1) and the process-level cases required by the specification all pass.
