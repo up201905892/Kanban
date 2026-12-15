@@ -712,6 +712,20 @@ Entry template:
   - SC 2.5.8 target sizes were reviewed in CSS only, not measured (audit item O2).
   - Suggestions for the planner: a Playwright bounding-box check for 24 px target sizes (O2); a "skip to column" shortcut for long boards (O3); an NVDA session owned by João (O1).
 
+**Iteration 2 — 2026-12-15** (revised specification, João's Change of 2026-11-26; fixing report 1)
+
+- **Status at the end:** Ready for test
+- **What was done:** Documentation change only, as the revised criteria require. In `docs/accessibility-audit.md` the screen-reader row of the method table now says the check is not part of this audit, claims no screen-reader result, and points to KB-044; the open-items table points each item to where it is handled (O1 → KB-044, O2 → KB-047, O3 → KB-048, O4 → KB-027); the NVDA script stays in the file, labelled as handled by KB-044; the audit date line notes the revision. No code change: report 1 found every automated check green.
+- **Changed files:** `docs/accessibility-audit.md`
+- **Migrations:** none
+- **Commit(s):** see the history line in `01-planning.md` (`feat(web): KB-030 point audit open items to their follow-up tasks`)
+- **Acceptance criteria covered:** criterion 1 (audit without NVDA), criterion 2 (script kept, open items mapped, no screen-reader claim); criteria 3 to 5 and G1, U3-U5, U9, U10 unchanged from iteration 1 and re-run.
+- **Tests written by the developer:** none new (`e2e/accessibility.spec.ts` unchanged).
+- **Local checks:** build ok · lint ok · typecheck ok · test ok · test:e2e ok for `e2e/accessibility.spec.ts` (2 passed); the full E2E suite was not re-run because nothing but a Markdown file changed since report 1 (59 passed).
+- **New dependencies (G9):** none
+- **Notes for the tester:**
+  - Retest on the automated criteria only. The "Decisions for João" entry for open items is in the daily log, which this agent does not write; the items are already planned as KB-044, KB-047, KB-048 and KB-027, so no new decision is needed.
+
 ### KB-031 · Deploy preparation for Railway
 
 **Iteration 1 — 2026-11-23**

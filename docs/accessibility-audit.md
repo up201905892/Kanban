@@ -1,6 +1,6 @@
 # Accessibility audit (KB-030)
 
-Target: WCAG 2.2 level AA. Audit date: 2026-11-23. Scope: every route of `apps/web` as of KB-025.
+Target: WCAG 2.2 level AA. Audit date: 2026-11-23, revised 2026-12-15 (screen-reader check moved to KB-044). Scope: every route of `apps/web` as of KB-025.
 
 ## How this audit was done
 
@@ -10,7 +10,7 @@ Target: WCAG 2.2 level AA. Audit date: 2026-11-23. Scope: every route of `apps/w
 | 360 px width check (same spec) | No horizontal page scroll on every route (WCAG 1.4.10 Reflow, U10) | Passes after fix F2 |
 | Keyboard-only critical path (same spec) | Create card, move it, open it, edit the title, close the dialog, with key presses only | Passes |
 | Code and E2E review of the keyboard patterns | Dialog focus trap and focus return, menus, drag and drop keyboard pattern, live regions | See per-screen tables |
-| Screen-reader spot check (NVDA + Chrome) | Drag-and-drop and live announcements | **Not performed.** No screen reader or Windows host is available to the autonomous agents. Open item for João (see "Open items") |
+| Screen-reader spot check (NVDA + Chrome) | Drag-and-drop and live announcements | **Not part of this audit.** No screen-reader result is claimed. The check is KB-044, done by João with the script under "Open items" (O1) |
 
 Axe finds roughly a third of WCAG problems, so the tables below record what was checked by hand in the code and in the existing E2E tests, not only what axe reports.
 
@@ -135,12 +135,12 @@ No other serious or critical axe violation was found on any route, logged in or 
 
 | ID | Severity | Item | Suggested handling |
 | --- | --- | --- | --- |
-| O1 | High for the release sign-off, none for the code | NVDA + Chrome spot check of drag-and-drop and live announcements was not performed (no screen reader available to the agents) | João runs the 10-minute script below and records the result in this file |
-| O2 | Low | Target sizes (SC 2.5.8) were reviewed in the stylesheet but not measured in a browser; contrast was computed and axe-checked, not checked on real devices | Fold into the O1 session; a Playwright bounding-box check is a candidate for the planner |
-| O3 | Low | Large boards have two Tab stops per tile; a user with only a keyboard must Tab through every tile to reach later columns | Candidate for a "skip to column" shortcut after v1.0; ties to KB-028 |
-| O4 | Low | Anything inside `@up201905892/ui` once KB-027 lands must be re-audited | Re-run `e2e/accessibility.spec.ts` as part of KB-027 |
+| O1 | High for the release sign-off, none for the code | NVDA + Chrome spot check of drag-and-drop and live announcements. Not performed: it needs a real screen reader and is outside the automated criteria of KB-030 | **KB-044** (João): runs the 10-minute script below and records the result in this file |
+| O2 | Low | Target sizes (SC 2.5.8) were reviewed in the stylesheet but not measured in a browser | **KB-047**: automated Playwright bounding-box check |
+| O3 | Low | Large boards have two Tab stops per tile; a keyboard-only user must Tab through every tile to reach later columns | **KB-048**: jump between columns with the keyboard |
+| O4 | Low | Anything inside `@up201905892/ui` once KB-027 lands must be re-audited | **KB-027**: re-run `e2e/accessibility.spec.ts` as part of the adoption |
 
-### NVDA spot-check script (for O1)
+### NVDA spot-check script (for O1, handled by KB-044)
 
 1. Open a board with three cards, start NVDA, Chrome.
 2. Tab to "Move card KB-1": NVDA reads the name. Press Space: NVDA says "Picked up Card KB-1 ... position 1 of 3".

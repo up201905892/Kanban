@@ -34,11 +34,11 @@ Statuses: `Proposed` → `Planned` → `In development` → `Ready for test` →
 | KB-024 | Card activity history | Reports and history | Medium | KB-013, KB-015 | Done |
 | KB-025 | Sprint burndown | Reports and history | Medium | KB-022 | Done |
 | KB-026 | Velocity of recent sprints | Reports and history | Low | KB-023 | Done |
-| KB-027 | Adopt `@up201905892/ui` and replace local components | Design system | Medium | KB-004, KB-030, external: `@up201905892/ui` published on npm | Proposed |
+| KB-027 | Adopt `@up201905892/ui` and replace local components | Design system | Medium | KB-004, KB-030, external: `@up201905892/ui` published on npm | Planned |
 | KB-028 | Performance with 500+ cards | Quality and delivery | Medium | KB-018 | Done |
 | KB-029 | End-to-end collaboration suite (two browsers) | Quality and delivery | Medium | KB-009, KB-021, KB-023, KB-034, KB-038, KB-039 | Done |
-| KB-030 | Accessibility audit and fixes | Quality and delivery | Medium | KB-020, KB-021, KB-024, KB-025 | Proposed |
-| KB-031 | Deploy preparation for Render | Quality and delivery | Medium | KB-017, KB-037 | Proposed |
+| KB-030 | Accessibility audit and fixes | Quality and delivery | Medium | KB-020, KB-021, KB-024, KB-025 | In development |
+| KB-031 | Deploy preparation for Render | Quality and delivery | Medium | KB-017, KB-037 | Planned |
 | KB-032 | README with demo | Quality and delivery | Medium | KB-028, KB-031 | Planned |
 | KB-033 | Close real-time sockets on logout, session expiry and resource deletion | Real time | Medium | KB-016 | Done |
 | KB-034 | Bump card versions when positions are respaced | Board | High | KB-012, KB-015 | Done |
@@ -51,12 +51,12 @@ Statuses: `Proposed` → `Planned` → `In development` → `Ready for test` →
 | KB-041 | Forward arguments through `pnpm test:e2e` | Quality and delivery | Medium | KB-003 | Done |
 | KB-042 | Direct unit tests for `validateSessionToken` | Authentication and workspaces | Low | KB-005, KB-028 | Done |
 | KB-043 | Re-check that the room's resource still exists after a WebSocket join | Real time | Medium | KB-033 | Done |
-| KB-044 | Screen-reader spot check with NVDA + Chrome (done by João) | Quality and delivery | Medium | KB-030 | Proposed |
-| KB-045 | Verify the production image and run the backup drill (done by João) | Quality and delivery | Medium | KB-031 | Proposed |
-| KB-046 | Say that the card no longer exists after a 404 on a move | Board | Medium | KB-039 | Proposed |
-| KB-047 | Automated target-size check (WCAG 2.2 SC 2.5.8) | Quality and delivery | Low | KB-030 | Proposed |
-| KB-048 | Jump between columns with the keyboard | Board | Low | KB-028 | Proposed |
-| KB-049 | Move a picked-up card to the top or bottom of its column | Board | Low | KB-015, KB-028 | Proposed |
+| KB-044 | Screen-reader spot check with NVDA + Chrome (done by João) | Quality and delivery | Medium | KB-030 | Planned |
+| KB-045 | Verify the production image and run the backup drill (done by João) | Quality and delivery | Medium | KB-031 | Planned |
+| KB-046 | Say that the card no longer exists after a 404 on a move | Board | Medium | KB-039 | Planned |
+| KB-047 | Automated target-size check (WCAG 2.2 SC 2.5.8) | Quality and delivery | Low | KB-030 | Planned |
+| KB-048 | Jump between columns with the keyboard | Board | Low | KB-028 | Planned |
+| KB-049 | Move a picked-up card to the top or bottom of its column | Board | Low | KB-015, KB-028 | Planned |
 
 **Priority rule used:** High = blocks at least one other High/Medium task on the path to the v1.0 release; Medium = MVP scope that blocks nothing (or only Medium tasks at the end of the plan); Low = MVP scope that is the first candidate to move to v1.1 if the schedule slips.
 
@@ -263,6 +263,8 @@ Lines from `approvals.md` already handled by the planner (prevents applying the 
 | 2026-11-26 | Answer | KB-030 follow-ups (O2 planned as KB-047, O3 as KB-048, O4 added to KB-027) | 2026-11-26 |
 | 2026-11-26 | Change | KB-031 (second line: deploy to Render instead of Railway; task renamed; D4 revised) | 2026-11-26 |
 | 2026-11-26 | Answer | KB-031 (Render manual deploy: service names `kanban` and `kanban-db`, free plan, manual migrations applied to D4, KB-031 and KB-045; the image-build, app-works and backup-drill fields still hold template placeholders and were not treated as results) | 2026-11-26 |
+| 2026-12-14 | Approve | KB-027, KB-030, KB-031, KB-044 to KB-049 (KB-027 still waits for `@up201905892/ui` on npm; KB-044 and KB-045 wait for João's manual results) | 2026-12-15 |
+| 2026-12-14 | Answer | KB-031 (ignore the 2026-11-26 placeholders; image build, app check and backup drill are reported in KB-045; recorded in KB-031 and KB-045) | 2026-12-15 |
 
 Note: the first row of the `approvals.md` table (`YYYY-MM-DD · Approve · KB-001 to KB-008`, in italics) is the usage example, not a decision; it is not applied. KB-001 to KB-004 and KB-010 were approved in the conversation on 2026-10-24.
 
@@ -1257,7 +1259,7 @@ Task template (copy for each new task):
 
 - **MVP phase:** Design system
 - **Priority:** Medium
-- **Depends on:** KB-004, KB-030; **external dependency:** `@up201905892/ui` published on npm (Design System project). This task stays `Proposed` until the package is published.
+- **Depends on:** KB-004, KB-030; **external dependency:** `@up201905892/ui` published on npm (Design System project). This task stays `Proposed` until the package is published. *(Superseded 2026-12-14: João approved the task ahead of the publication; it is `Planned`, but the developer only starts it when KB-030 is `Done` **and** `npm view @up201905892/ui version` returns a published version. Until then the external dependency counts as not satisfied, like an unfinished task dependency.)*
 - **Estimate:** M
 
 **Goal:** Replace the minimal local components with the published design-system library so the app gets a consistent, accessible visual identity.
@@ -1281,6 +1283,7 @@ Task template (copy for each new task):
 **History:**
 - 2026-10-21 · planner · created as Proposed
 - 2026-11-26 · planner · spec revised from João's answer on the KB-030 follow-ups (approvals.md, 2026-11-26: "O4 after KB-027"): added the accessibility re-audit criterion (O4) and the dependency KB-030 (the audit file and sweep spec come from it; no cycle) · stays Proposed (still waits for `@up201905892/ui` on npm)
+- 2026-12-15 · planner · Proposed → Planned · approved by João (approvals.md, 2026-12-14); the external dependency is not lifted by the approval: the developer must confirm `@up201905892/ui` is published on npm (and KB-030 is Done) before starting, otherwise the task is skipped as blocked
 
 ### KB-028 · Performance with 500+ cards
 
@@ -1388,6 +1391,8 @@ Task template (copy for each new task):
 - 2026-11-23 · tester · Ready for test → In test · testing started
 - 2026-11-23 · tester · In test → Failed · report 1: NVDA + Chrome spot check criterion not met; all automated checks green
 - 2026-11-26 · planner · Failed → Proposed · spec revised by João's Change (approvals.md, 2026-11-26): the NVDA + Chrome spot check is removed from the criteria and planned as KB-044 (done by João, script O1 in `docs/accessibility-audit.md`); added a criterion to point the audit's open items to KB-044, KB-047, KB-048 and KB-027 (from the Answer "KB-030 follow-ups" of the same day). Retest on the automated criteria only. A Change puts an approved task back to Proposed; João must approve it again (`Approve | KB-030`) before the developer resumes it. Estimate stays M (remaining work is a small documentation change)
+- 2026-12-15 · planner · Proposed → Planned · approved by João (approvals.md, 2026-12-14); the developer resumes it on the revised specification and the tester retests it on the automated criteria only
+- 2026-12-15 · developer · Planned → In development · resumed on the revised specification
 
 ### KB-031 · Deploy preparation for Render
 
@@ -1437,6 +1442,8 @@ Task template (copy for each new task):
 - 2026-11-23 · tester · In test → Failed · report 1: image size not recorded and image never built; pg_dump/pg_restore runbook untested
 - 2026-11-26 · planner · Failed → Proposed · spec revised by two Change lines from João (approvals.md, 2026-11-26): (1) the Docker image build with its size and the `pg_dump`/`pg_restore` drill move to KB-045, done by João; (2) deploy to Render instead of Railway on the free plan: `render.yaml` replaces `railway.json`, `prisma migrate deploy` runs at container start with `node` still receiving SIGTERM, Render auto-deploy after CI replaces the proposed GitHub workflow, free-plan sleeping and database expiry documented, ADR 0005 and `docs/deployment.md` updated; task renamed to "Deploy preparation for Render"; D4 revised. Retest on the remaining criteria. A Change puts an approved task back to Proposed; João must approve it again (`Approve | KB-031`) before the developer resumes it. Estimate stays M (about half a day of rework on top)
 - 2026-11-26 · planner · Proposed (no status change) · João's Answer KB-031 (approvals.md, 2026-11-26) applied: he deployed by hand on Render free, web service `kanban` (Docker, branch `develop`, health check `/health/ready`) and PostgreSQL 17 `kanban-db`, migrations run from his machine with `pnpm db:migrate`; `render.yaml` must use these names (now in the criteria). The same line still has unfilled template fields ("Image build on Render: <ok / failed: ...>", "App works: <yes / problems: ...>", "Backup drill: <done / not done>"); they are not treated as results and are asked back to João in the daily log
+- 2026-12-15 · planner · Proposed → Planned · approved by João (approvals.md, 2026-12-14); the developer resumes it on the revised (Render) specification
+- 2026-12-15 · planner · Planned (no status change) · João's Answer KB-031 (approvals.md, 2026-12-14): ignore the placeholders in the 2026-11-26 line; the image build, the app check and the backup drill are reported in KB-045, not here. The question asked back in the daily log is closed; KB-031's criteria are unchanged (they already leave these checks to KB-045)
 
 ### KB-032 · README with demo
 
@@ -1881,6 +1888,7 @@ Task template (copy for each new task):
 
 **History:**
 - 2026-11-26 · planner · created as Proposed · from João's Change KB-030 (approvals.md, 2026-11-26): the NVDA + Chrome spot check leaves KB-030 and becomes a follow-up done by João (script O1 in `docs/accessibility-audit.md`)
+- 2026-12-15 · planner · Proposed → Planned · approved by João (approvals.md, 2026-12-14); manual task: the developer only takes it after KB-030 is Done and João has reported the result (`Answer | KB-044 | …` or his own commit to the audit file)
 
 ### KB-045 · Verify the production image and run the backup drill (done by João)
 
@@ -1911,6 +1919,7 @@ Task template (copy for each new task):
 
 **History:**
 - 2026-11-26 · planner · created as Proposed · from João's two Change lines on KB-031 (approvals.md, 2026-11-26): the Docker image build (size check) and the `pg_dump`/`pg_restore` drill become a follow-up done by João. His Answer KB-031 of the same day leaves the "Image build on Render" and "Backup drill" fields unfilled, so nothing of this task is recorded as done yet
+- 2026-12-15 · planner · Proposed → Planned · approved by João (approvals.md, 2026-12-14); João's Answer KB-031 of the same day confirms the image build, the app check and the backup drill are reported here (the 2026-11-26 placeholders are ignored). Manual task: the developer only takes it after KB-031 is Done and João has reported the results (`Answer | KB-045 | …` or his own commit to `docs/deployment.md`)
 
 ### KB-046 · Say that the card no longer exists after a 404 on a move
 
@@ -1938,6 +1947,7 @@ Task template (copy for each new task):
 
 **History:**
 - 2026-11-26 · planner · created as Proposed · from João's Answer "2026-11-24 follow-up" (approvals.md, 2026-11-26): "Plan the fix: after a 404 on a card move, do not announce 'It is back in To do.'"
+- 2026-12-15 · planner · Proposed → Planned · approved by João (approvals.md, 2026-12-14)
 
 ### KB-047 · Automated target-size check (WCAG 2.2 SC 2.5.8)
 
@@ -1965,6 +1975,7 @@ Task template (copy for each new task):
 
 **History:**
 - 2026-11-26 · planner · created as Proposed · from João's Answer "KB-030 follow-ups" (approvals.md, 2026-11-26): "Plan O2 (24 px target size)"
+- 2026-12-15 · planner · Proposed → Planned · approved by João (approvals.md, 2026-12-14)
 
 ### KB-048 · Jump between columns with the keyboard
 
@@ -1993,6 +2004,7 @@ Task template (copy for each new task):
 
 **History:**
 - 2026-11-26 · planner · created as Proposed · from João's Answer "KB-030 follow-ups" (approvals.md, 2026-11-26): "Plan … O3 (skip to column)"
+- 2026-12-15 · planner · Proposed → Planned · approved by João (approvals.md, 2026-12-14)
 
 ### KB-049 · Move a picked-up card to the top or bottom of its column
 
@@ -2021,3 +2033,4 @@ Task template (copy for each new task):
 
 **History:**
 - 2026-11-26 · planner · created as Proposed · from João's Answer "2026-11-19 follow-ups" (approvals.md, 2026-11-26): "Plan (2) 'jump to card' / 'Move to top/bottom' keyboard shortcut"; the focus jump already exists (Home/End on a tile, KB-028), so the task covers moving a held card
+- 2026-12-15 · planner · Proposed → Planned · approved by João (approvals.md, 2026-12-14)
