@@ -37,7 +37,7 @@ Statuses: `Proposed` → `Planned` → `In development` → `Ready for test` →
 | KB-027 | Adopt `@up201905892/ui` and replace local components | Design system | Medium | KB-004, KB-030, external: `@up201905892/ui` published on npm | Planned |
 | KB-028 | Performance with 500+ cards | Quality and delivery | Medium | KB-018 | Done |
 | KB-029 | End-to-end collaboration suite (two browsers) | Quality and delivery | Medium | KB-009, KB-021, KB-023, KB-034, KB-038, KB-039 | Done |
-| KB-030 | Accessibility audit and fixes | Quality and delivery | Medium | KB-020, KB-021, KB-024, KB-025 | Ready for test |
+| KB-030 | Accessibility audit and fixes | Quality and delivery | Medium | KB-020, KB-021, KB-024, KB-025 | Passed |
 | KB-031 | Deploy preparation for Render | Quality and delivery | Medium | KB-017, KB-037 | Planned |
 | KB-032 | README with demo | Quality and delivery | Medium | KB-028, KB-031 | Planned |
 | KB-033 | Close real-time sockets on logout, session expiry and resource deletion | Real time | Medium | KB-016 | Done |
@@ -1394,6 +1394,8 @@ Task template (copy for each new task):
 - 2026-12-15 · planner · Proposed → Planned · approved by João (approvals.md, 2026-12-14); the developer resumes it on the revised specification and the tester retests it on the automated criteria only
 - 2026-12-15 · developer · Planned → In development · resumed on the revised specification
 - 2026-12-15 · developer · In development → Ready for test · commit b8cdf63
+- 2026-12-15 · tester · Ready for test → In test · retest on the automated criteria started
+- 2026-12-15 · tester · In test → Passed · report 2: all checks green, every automated criterion verified, zero failures
 
 ### KB-031 · Deploy preparation for Render
 

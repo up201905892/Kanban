@@ -1224,6 +1224,37 @@ Report template:
 
 **Observations (not failures):** SC 2.5.8 target sizes reviewed in CSS only (O2); the `[vite] ws proxy ECONNRESET` log noise is pre-existing.
 
+**Report 2 — 2026-12-15 — Passed**
+
+Retest on the automated criteria only (revised specification, João's Change of 2026-11-26; the NVDA criterion moved to KB-044).
+
+- **Commit tested:** `b8cdf63` (in `develop` history; working tree clean before the status update; HEAD `3cd582c`). Tester test commits: none.
+
+| Check | Command or method | Result |
+| --- | --- | --- |
+| Build | `pnpm build` | ✔ |
+| Lint | `pnpm lint` | ✔ |
+| Types | `pnpm typecheck` | ✔ |
+| Unit and API | `pnpm test` (shared 215, web 366, api 536) | ✔ |
+| E2E | `pnpm test:e2e` (64 passed, includes `accessibility.spec.ts`: axe sweep, 360 px reflow, keyboard-only critical path) | ✔ |
+| Database | No migration or schema change (Markdown-only change since report 1); not applicable | n.a. |
+| API / real time | Not touched | n.a. |
+| Accessibility | Axe sweep and keyboard-only path re-run green; audit file read | ✔ |
+
+**Acceptance criteria:**
+- [x] `docs/accessibility-audit.md` with per-screen checklists, keyboard walkthrough and contrast, without the NVDA check: read the file; line 13 states the screen-reader check is not part of the audit (KB-044).
+- [x] NVDA script kept (line 143, "handled by KB-044"); open-items table maps O1 to KB-044, O2 to KB-047, O3 to KB-048, O4 to KB-027 (lines 138 to 141); no screen-reader result is claimed (lines 3 and 13).
+- [x] D9 card pattern and SC 2.5.7 covered in the board section: unchanged from report 1, re-read.
+- [x] Axe sweep of every route with zero serious/critical violations: spec passes in this run.
+- [x] A/AA failures fixed (F1 to F3), other items listed with severity (O1 to O4). The "Decisions for João" entry is in the daily log, which is not tester-owned and not verified; the items are planned as KB-044, KB-047, KB-048 and KB-027.
+- [x] Common criteria G1, U3-U5, U9, U10: checks green.
+
+**Required tests:** E2E axe sweep and keyboard-only critical path exist, assert the specified behaviour and pass; not trivial.
+
+**Failures:** none.
+
+**Observations (not failures):** none new.
+
 ### KB-031 · Deploy preparation for Railway
 
 **Report 1 — 2026-11-23 — Failed**
