@@ -38,7 +38,7 @@ Statuses: `Proposed` → `Planned` → `In development` → `Ready for test` →
 | KB-028 | Performance with 500+ cards | Quality and delivery | Medium | KB-018 | Done |
 | KB-029 | End-to-end collaboration suite (two browsers) | Quality and delivery | Medium | KB-009, KB-021, KB-023, KB-034, KB-038, KB-039 | Done |
 | KB-030 | Accessibility audit and fixes | Quality and delivery | Medium | KB-020, KB-021, KB-024, KB-025 | Done |
-| KB-031 | Deploy preparation for Render | Quality and delivery | Medium | KB-017, KB-037 | Planned |
+| KB-031 | Deploy preparation for Render | Quality and delivery | Medium | KB-017, KB-037 | Ready for test |
 | KB-032 | README with demo | Quality and delivery | Medium | KB-028, KB-031 | Planned |
 | KB-033 | Close real-time sockets on logout, session expiry and resource deletion | Real time | Medium | KB-016 | Done |
 | KB-034 | Bump card versions when positions are respaced | Board | High | KB-012, KB-015 | Done |
@@ -1448,6 +1448,8 @@ Task template (copy for each new task):
 - 2026-11-26 · planner · Proposed (no status change) · João's Answer KB-031 (approvals.md, 2026-11-26) applied: he deployed by hand on Render free, web service `kanban` (Docker, branch `develop`, health check `/health/ready`) and PostgreSQL 17 `kanban-db`, migrations run from his machine with `pnpm db:migrate`; `render.yaml` must use these names (now in the criteria). The same line still has unfilled template fields ("Image build on Render: <ok / failed: ...>", "App works: <yes / problems: ...>", "Backup drill: <done / not done>"); they are not treated as results and are asked back to João in the daily log
 - 2026-12-15 · planner · Proposed → Planned · approved by João (approvals.md, 2026-12-14); the developer resumes it on the revised (Render) specification
 - 2026-12-15 · planner · Planned (no status change) · João's Answer KB-031 (approvals.md, 2026-12-14): ignore the placeholders in the 2026-11-26 line; the image build, the app check and the backup drill are reported in KB-045, not here. The question asked back in the daily log is closed; KB-031's criteria are unchanged (they already leave these checks to KB-045)
+- 2026-12-15 · developer · Planned → In development · resumed on the revised (Render) specification
+- 2026-12-15 · developer · In development → Ready for test · commit e5e7b40
 
 ### KB-032 · README with demo
 

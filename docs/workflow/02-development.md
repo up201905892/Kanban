@@ -747,6 +747,38 @@ Entry template:
   - `/ws/<anything>` with a plain GET still answers 403 (the websocket route's own Origin check), not 404; the 404 test uses `/ws`.
   - Suggestions for the planner: a follow-up to run `docker build`, the `@smoke` run against the container and the `pg_dump`/`pg_restore` drill once an environment with Docker permission exists (or by João); consider a `/health` exemption of the CSP is not needed. The sliding session cookie is only `Secure` when `NODE_ENV=production`, which the image sets.
 
+**Iteration 2 — 2026-12-15** (task renamed "Deploy preparation for Render"; revised specification, Change lines of 2026-11-26 and Answer of 2026-12-14)
+
+- **Status at the end:** Ready for test
+- **What was done:**
+  - Start entry `apps/api/src/start.ts` (`CMD ["node", "dist/start.js"]`, `pnpm start`): validates the configuration, runs `prisma migrate deploy` as a child process through `lib/migrate.ts` (`runMigrations`), and only on exit 0 imports `server.js` in the same Node process, so `node` keeps receiving SIGTERM. Failed migration or unreachable database: message and exit 1 without listening. SIGTERM during the migration kills the child and exits 1.
+  - `render.yaml` replaces `railway.json` (deleted): web service `kanban` (Docker, `./Dockerfile`, free, branch `develop`, `numInstances: 1`, health check `/health/ready`, `autoDeployTrigger: checksPass`, `DATABASE_URL` from `kanban-db` `connectionString`, `SESSION_SECRET` `generateValue`, `WEB_ORIGIN` `sync: false`, `TRUST_PROXY` `1`) and database `kanban-db` (free, PostgreSQL 17).
+  - `docs/deployment.md` rewritten for Render (variables, link-the-Blueprint and manual setup, migrations, free-plan limits, client address and how to confirm `TRUST_PROXY` in KB-045, backups, rollback, "Verify the image locally" kept for KB-045). ADR 0005 updated (Decision 2 to 5 and new 5a, Alternatives considered: Railway, shell wrapper, GitHub workflow; Consequences). Railway wording removed from `.env.example`, `config.ts`, `README.md`, ADR 0002 and the Dockerfile comments.
+  - Already in place from iteration 1 and unchanged: static serving and SPA fallback, `TRUST_PROXY`, helmet, body limit, dummy-hash warm-up, `.dockerignore`, `@smoke` test. `docs/deploy/railway-deploy.yml` is still deleted; no workflow copy is requested.
+- **Changed files:** `render.yaml`, `railway.json` (deleted), `Dockerfile`, `apps/api/{package.json,src/start.ts,src/lib/migrate.ts,src/lib/migrate.test.ts,src/config.ts,src/process-shutdown.integration.test.ts}`, `scripts/render-blueprint.test.ts`, `package.json`, `pnpm-lock.yaml`, `.env.example`, `README.md`, `docs/deployment.md`, `docs/adr/0005-deployment-topology.md`, `docs/adr/0002-authentication-and-sessions.md`
+- **Migrations:** none
+- **Commit(s):** `e5e7b40`
+- **Tests written by the developer:**
+  - Unit `lib/migrate.test.ts`: exit 0 is ok, non-zero is failed, missing command is failed, a SIGTERM during the migration stops the child and gives `terminated`, listeners removed afterwards.
+  - Process level (`process-shutdown.integration.test.ts`, now on the built `dist/start.js`): the existing real-SIGTERM test (exit 0, close `1012`, edit in the document tables and `Card.description`); a fresh scratch database `kanban_start_entry_test` (created and dropped by the test, needs CREATE DATABASE rights, which the CI `kanban` user has) gets all migrations applied before `/health/ready` answers 200 and the process exits 0 on SIGTERM; an unreachable database exits non-zero, never listens and logs "server was not started"; an invalid configuration exits 1 before touching the database.
+  - Blueprint test `scripts/render-blueprint.test.ts` (root, uses the `yaml` dev dependency): service and database fields, one instance, `checksPass`, `DATABASE_URL` from `kanban-db`, generated `SESSION_SECRET`, `WEB_ORIGIN` `sync: false`, no literal secret and no connection string in the file.
+  - The config, TRUST_PROXY, static, headers and rate-limit tests from iteration 1 still pass unchanged.
+- **Verification without Docker (repeatable):**
+  1. `pnpm build`, then `pnpm --filter @kanban/api deploy --prod --legacy <dir-inside-the-repo>` (the sandbox only lists the repo; delete `<dir>/src` as the Dockerfile does).
+  2. From `<dir>`: `NODE_ENV=production WEB_DIST_DIR=<repo>/apps/web/dist WEB_ORIGIN=http://127.0.0.1:8099 PORT=8099 HOST=127.0.0.1 TRUST_PROXY=1 node dist/start.js` with `DATABASE_URL` and `SESSION_SECRET` of the test database.
+  3. Result: Prisma reported "No pending migrations", `/health/ready` 200, `/workspaces/x` served the app (200 `text/html`), `/api/nope` the A1 404, `BASE_URL=http://127.0.0.1:8099 pnpm test:e2e --grep @smoke` 1 passed, SIGTERM gave exit code 0.
+- **Local checks:** build ok · lint ok · typecheck ok · test ok (shared 215, web 366, api 544, root 10) · test:e2e ok (64 passed)
+- **New dependencies (G9):** `yaml` 2.9.1 as a root dev dependency, for the Blueprint test (ISC licence, widely used, already a transitive dependency in the lockfile; the only YAML parser used by tests).
+- **Notes for the tester:**
+  - `autoDeployTrigger: checksPass` is the Blueprint field name as I know it; I had no network access to compare it with Render's current Blueprint reference (the other fields used are `runtime`, `dockerfilePath`, `plan`, `branch`, `numInstances`, `healthCheckPath`, `envVars` with `fromDatabase`/`generateValue`/`sync`, and `databases` with `postgresMajorVersion`). The first time João applies the Blueprint, Render validates it; any rejected field should be fixed in `render.yaml`.
+  - Free-plan numbers in `docs/deployment.md` (sleep after about 15 minutes, database expiry after 30 days) are from memory and marked as "check the current plan page".
+  - `TRUST_PROXY` `1` for Render is my reading of how Render's proxy appends to `X-Forwarded-For`; the doc tells João how to confirm it in KB-045 and to raise it to 2 if the log shows a Render address.
+  - Grep check: `grep -ri railway` outside `docs/workflow/` and `CHANGELOG.md` finds only ADR 0005 "Alternatives considered" and one line in `.claude/settings.json` (`Bash(railway *)`), which is João's file.
+  - The two old Railway files named in the first iteration (`railway.json`, `docs/deploy/railway-deploy.yml`) are gone; the earlier daily-log request to copy the workflow is withdrawn (nothing to copy).
+  - Image build and its size, the app check on Render and the backup drill are KB-045 (João); not done here.
+- **Requests for João (files that are his, not changed):** `.claude/settings.json` line 34 `"Bash(railway *)"` still names the old platform; it is harmless but makes the "no Railway leftovers" grep (criterion 11) fail. Either remove that line (optionally add a `render` entry if wanted) or accept it as an exception for that file. No other change in `.github/`, `.claude/` or `CLAUDE.md` is needed.
+- **Blocker:** none
+
 
 ### KB-039 · Card and column tombstones in the live board cache
 
