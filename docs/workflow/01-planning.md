@@ -37,7 +37,7 @@ Statuses: `Proposed` → `Planned` → `In development` → `Ready for test` →
 | KB-027 | Adopt `@up201905892/ui` and replace local components | Design system | Medium | KB-004, KB-030, external: `@up201905892/ui` published on npm | Planned |
 | KB-028 | Performance with 500+ cards | Quality and delivery | Medium | KB-018 | Done |
 | KB-029 | End-to-end collaboration suite (two browsers) | Quality and delivery | Medium | KB-009, KB-021, KB-023, KB-034, KB-038, KB-039 | Done |
-| KB-030 | Accessibility audit and fixes | Quality and delivery | Medium | KB-020, KB-021, KB-024, KB-025 | In development |
+| KB-030 | Accessibility audit and fixes | Quality and delivery | Medium | KB-020, KB-021, KB-024, KB-025 | Ready for test |
 | KB-031 | Deploy preparation for Render | Quality and delivery | Medium | KB-017, KB-037 | Planned |
 | KB-032 | README with demo | Quality and delivery | Medium | KB-028, KB-031 | Planned |
 | KB-033 | Close real-time sockets on logout, session expiry and resource deletion | Real time | Medium | KB-016 | Done |
@@ -1393,6 +1393,7 @@ Task template (copy for each new task):
 - 2026-11-26 · planner · Failed → Proposed · spec revised by João's Change (approvals.md, 2026-11-26): the NVDA + Chrome spot check is removed from the criteria and planned as KB-044 (done by João, script O1 in `docs/accessibility-audit.md`); added a criterion to point the audit's open items to KB-044, KB-047, KB-048 and KB-027 (from the Answer "KB-030 follow-ups" of the same day). Retest on the automated criteria only. A Change puts an approved task back to Proposed; João must approve it again (`Approve | KB-030`) before the developer resumes it. Estimate stays M (remaining work is a small documentation change)
 - 2026-12-15 · planner · Proposed → Planned · approved by João (approvals.md, 2026-12-14); the developer resumes it on the revised specification and the tester retests it on the automated criteria only
 - 2026-12-15 · developer · Planned → In development · resumed on the revised specification
+- 2026-12-15 · developer · In development → Ready for test · commit b8cdf63
 
 ### KB-031 · Deploy preparation for Render
 

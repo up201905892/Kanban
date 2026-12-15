@@ -718,7 +718,7 @@ Entry template:
 - **What was done:** Documentation change only, as the revised criteria require. In `docs/accessibility-audit.md` the screen-reader row of the method table now says the check is not part of this audit, claims no screen-reader result, and points to KB-044; the open-items table points each item to where it is handled (O1 → KB-044, O2 → KB-047, O3 → KB-048, O4 → KB-027); the NVDA script stays in the file, labelled as handled by KB-044; the audit date line notes the revision. No code change: report 1 found every automated check green.
 - **Changed files:** `docs/accessibility-audit.md`
 - **Migrations:** none
-- **Commit(s):** see the history line in `01-planning.md` (`feat(web): KB-030 point audit open items to their follow-up tasks`)
+- **Commit(s):** `b8cdf63` feat(web): KB-030 point audit open items to their follow-up tasks
 - **Acceptance criteria covered:** criterion 1 (audit without NVDA), criterion 2 (script kept, open items mapped, no screen-reader claim); criteria 3 to 5 and G1, U3-U5, U9, U10 unchanged from iteration 1 and re-run.
 - **Tests written by the developer:** none new (`e2e/accessibility.spec.ts` unchanged).
 - **Local checks:** build ok · lint ok · typecheck ok · test ok · test:e2e ok for `e2e/accessibility.spec.ts` (2 passed); the full E2E suite was not re-run because nothing but a Markdown file changed since report 1 (59 passed).
