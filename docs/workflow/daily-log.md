@@ -16,6 +16,19 @@ Template:
 - **Next step:** …
 -->
 
+## 2026-12-15
+
+- **Decisions for João:**
+  - **KB-031 is `Passed` but not closed.** The criterion "no Railway leftovers" fails to the letter: `.claude/settings.json` line 34 still has `"Bash(railway *)"`, and that file is yours. The orchestrator wrongly told the tester to treat it as an exception, so the finisher was not run. Either remove that line yourself, or add `Unblock | KB-031 | accept the exception` to `approvals.md`; then the finisher can close it.
+  - **To confirm on the first Render Blueprint apply (KB-045):** `autoDeployTrigger: checksPass`, the free-plan sleep and database expiry figures, and `TRUST_PROXY=1` (raise to 2 if the logs show a Render address).
+  - **Yours, not agent work:** KB-044 (NVDA spot check) and KB-045 (production image, app check and backup drill).
+- **Done:** KB-030
+- **Tested:** KB-030 (Passed), KB-031 (Passed, see decision above)
+- **Developed:** KB-030 (docs only, automated criteria), KB-031 (Render Blueprint, start-up migrations, runbook)
+- **Proposals awaiting approval:** none. Your 2026-12-14 approvals were applied (KB-027, KB-030, KB-031, KB-044 to KB-049 are now `Planned`).
+- **Rule violations found:** none. One process slip by the orchestrator, described above (KB-031 exception).
+- **Next step:** KB-046, KB-047, KB-048 and KB-049 can be developed next. KB-032 waits on KB-031. KB-027 waits on `@up201905892/ui` being published on npm.
+
 ## 2026-12-12
 
 - **Decisions for João:**
