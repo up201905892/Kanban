@@ -16,6 +16,20 @@ Template:
 - **Next step:** …
 -->
 
+## 2026-12-16 (second run, supersedes the entry below)
+
+- **Decisions for João:**
+  - **KB-031 is still `Passed` but not closed:** remove `"Bash(railway *)"` from `.claude/settings.json` line 34, or add `Unblock | KB-031 | accept the exception` to `approvals.md`.
+  - **Render deploy (your 2026-12-16 answer):** the repo's start entry (`dist/start.js`) already runs `prisma migrate deploy`, so your Docker Command override suggests Render deployed a commit older than e5e7b40. Deploy a newer commit and remove the override. Also check that the override is quoted (`sh -c "node ... && exec node dist/server.js"`). The `P1001` from your machine blocks the backup drill in KB-045: check the inbound IP rules of `kanban-db` and add `sslmode=require`.
+  - **Yours, not agent work:** KB-044 and KB-045.
+  - The tester and PostgreSQL problems from the entry below are gone: the tester and E2E ran fine this time.
+- **Done:** KB-046, KB-047
+- **Tested:** KB-046 (Failed: flaky E2E spec, then Passed after the fix), KB-047 (Passed)
+- **Developed:** KB-046 fix (the spec waits for dnd-kit announcements; no production change), KB-047 (target-size E2E check plus a CSS fix)
+- **Proposals awaiting approval:** none
+- **Rule violations found:** none
+- **Next step:** KB-048 and KB-049 are Planned. KB-032 waits on KB-031 being Done. KB-027 waits on `@up201905892/ui` on npm; when it is developed, extend the target-size spec to assert the column menu is present and measure its items.
+
 ## 2026-12-16
 
 - **Decisions for João:**
