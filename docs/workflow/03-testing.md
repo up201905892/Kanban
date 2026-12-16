@@ -1687,3 +1687,32 @@ Neither has an exception in the criteria (only the local `docker run` step does)
 
 **Observations (not failures):**
 1. The keyboard-drop 404 path has no separate unit test; it is covered by the E2E.
+
+## KB-047 · Automated target-size check (WCAG 2.2 SC 2.5.8)
+
+**Report 1 — 2026-12-16 — Passed**
+
+- **Commit tested:** `133108c` (with record commit `4d7f871`; both in `develop` history, working tree clean before testing). PostgreSQL available. Tester test commits: none.
+
+| Check | Command or method | Result |
+| --- | --- | --- |
+| Build | `pnpm build` | ✔ |
+| Lint | `pnpm lint` | ✔ |
+| Types | `pnpm typecheck` | ✔ |
+| Unit and API | `pnpm test` (shared 215, web 367, api 544, root 18, all green) | ✔ |
+| E2E | `pnpm test:e2e` (66 passed, no failures) | ✔ |
+| Database | No schema change | n/a |
+
+**Acceptance criteria:**
+- [x] The spec measures with `boundingBox()` every visible interactive element (links, buttons, inputs, selects, textareas, roles button/link/menuitem/tab/option) on log-in, workspace list, members, board, open card dialog, backlog and reports, at the default viewport and 360 px: read in `e2e/target-size.spec.ts`; the board step asserts tile link, move handle and add-card are visible, and the generic sweep covers the column menu trigger and "Add column" button.
+- [x] Minimum 24 by 24, spacing exception or inline link: `isBigEnough` and `meetsSpacingException` in `e2e/target-size-rules.ts`; exceptions are coded with reasons, no blanket skip; disabled controls are excluded as inactive.
+- [x] Failures fixed with CSS only: `button, select { min-width/min-height: 1.5rem }` in `apps/web/src/styles.css`; listed in the development entry.
+- [x] Audit file: board row "Target size (SC 2.5.8)" and row O2 updated with the result and KB-047, O2 marked closed.
+- [x] Common criteria G1 (all checks green), U8 (CSS only, no new components), U9, U10.
+
+**Required tests:** unit helper tests present (7 cases: overlapping, touching, separate, large neighbour), meaningful, run by root `pnpm test`; E2E spec is part of `pnpm test:e2e` and existing specs still pass (66 passed).
+
+**Failures:** none.
+
+**Observations (not failures):**
+1. The spec does not assert that the column menu trigger and "Add column" are present (only the generic sweep covers them), and it does not open the column menu, so menu items are covered only by the global CSS minimum. Worth tightening when the spec is re-run after KB-027.

@@ -380,6 +380,15 @@ Entry template:
 - **Documentation:** no new endpoints, messages or environment variables; no ADR required; no migrations; no new dependencies
 - **Lessons:** the keyboard-drop 404 path has no separate unit test (covered by the E2E). E2E specs with dnd-kit keyboard moves must wait for each announcement before the next key. No TODO found in the task's code; no secret found. Milestone "Board" not reached (KB-048 and KB-049 are still Planned).
 
+### KB-047 · Automated target-size check (WCAG 2.2 SC 2.5.8) — done on 2026-12-16
+
+- **Approving test report:** Report 1 (2026-12-16), commit 133108c (the later commit only changes workflow records; no production code changed after it)
+- **Development iterations:** 1
+- **Delivered:** `e2e/target-size.spec.ts` (measures every visible, enabled interactive element on log-in, workspace list, members, board, card dialog, backlog and reports, at the default viewport and 360 px); pure helper `e2e/target-size-rules.ts` (`isBigEnough`, `meetsSpacingException`) with 7 unit tests in `scripts/target-size-rules.test.ts`; CSS fix `button, select { min-width/min-height: 1.5rem }` in `apps/web/src/styles.css` (two failures found at 360 px); audit file rows "Target size (SC 2.5.8)" and O2 updated, O2 closed.
+- **CHANGELOG:** "Changed: Buttons and dropdown lists on every page now have a click and tap area of at least 24 by 24 pixels ... (KB-047)."
+- **Documentation:** no new endpoints, messages or environment variables; no ADR required; no migrations; no new dependencies
+- **Lessons:** suggestion for the planner: tighten the spec when it is re-run after KB-027 (assert the column menu trigger and "Add column" are present, and open the column menu to measure its items). No TODO found in the task's code; no secret found. Milestone "Quality and delivery" not reached (KB-032, KB-044, KB-045 and others are still open).
+
 ## Milestones
 
 <!-- The finisher records here when an MVP phase is fully Done (e.g. "Foundations done — 2026-11-04"). -->

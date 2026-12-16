@@ -45,6 +45,7 @@ All notable changes to this project are recorded here, in the format of [Keep a 
 
 ### Changed
 
+- Buttons and dropdown lists on every page now have a click and tap area of at least 24 by 24 pixels, including on narrow screens such as phones, and an automated check measures this on the main pages so it cannot regress (KB-047).
 - The app was checked against WCAG 2.2 level AA: every page passes an automated accessibility scan, fits a 360 px wide screen and can be used for the main card tasks (create, move, open, edit, close) with the keyboard alone; `docs/accessibility-audit.md` lists the result per screen, and the checks that still need a person or more work (a screen-reader session, target sizes, skipping between columns) are planned as separate tasks (KB-030).
 - Deleting a column that still has cards now asks where the cards should go and moves them to the end of that column instead of losing them (KB-012).
 - For people working on the project: the log-in session check that every request and live connection goes through now has direct tests for expiry, renewal and the returned fields; the app itself behaves the same (KB-042).
