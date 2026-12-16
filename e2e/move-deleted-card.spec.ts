@@ -52,9 +52,14 @@ test('a move replayed after the card was deleted says it no longer exists (KB-04
   expect(deleted.status()).toBe(204);
 
   await b.getByRole('button', { name: 'Move card GN-2' }).focus();
+  // Wait for each announcement so every key lands after dnd-kit has handled the previous one.
+  const polite = b.getByTestId('live-polite');
   await b.keyboard.press('Space');
+  await expect(polite).toContainText('Picked up');
   await b.keyboard.press('ArrowRight');
+  await expect(polite).toContainText('moved to In progress');
   await b.keyboard.press('Space');
+  await expect(polite).toContainText('dropped in In progress');
 
   await b.context().setOffline(false);
   await expect(b.getByTestId('live-assertive')).toHaveText(
