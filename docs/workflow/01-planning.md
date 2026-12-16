@@ -53,7 +53,7 @@ Statuses: `Proposed` → `Planned` → `In development` → `Ready for test` →
 | KB-043 | Re-check that the room's resource still exists after a WebSocket join | Real time | Medium | KB-033 | Done |
 | KB-044 | Screen-reader spot check with NVDA + Chrome (done by João) | Quality and delivery | Medium | KB-030 | Planned |
 | KB-045 | Verify the production image and run the backup drill (done by João) | Quality and delivery | Medium | KB-031 | Planned |
-| KB-046 | Say that the card no longer exists after a 404 on a move | Board | Medium | KB-039 | Ready for test |
+| KB-046 | Say that the card no longer exists after a 404 on a move | Board | Medium | KB-039 | Done |
 | KB-047 | Automated target-size check (WCAG 2.2 SC 2.5.8) | Quality and delivery | Low | KB-030 | Planned |
 | KB-048 | Jump between columns with the keyboard | Board | Low | KB-028 | Planned |
 | KB-049 | Move a picked-up card to the top or bottom of its column | Board | Low | KB-015, KB-028 | Planned |
@@ -1966,6 +1966,9 @@ Task template (copy for each new task):
 - 2026-12-16 · tester · In test → Failed · report 1: new E2E `move-deleted-card.spec.ts` fails in the full suite (and its retry), passes alone; replay announcement not reliable
 - 2026-12-16 · developer · Failed → In development · fixing report 1
 - 2026-12-16 · developer · In development → Ready for test · commit 85a5b71 · the E2E sent keys without waiting for dnd-kit announcements, so no move was sent; spec fixed, full E2E green
+- 2026-12-16 · tester · Ready for test → In test · testing started (iteration 2)
+- 2026-12-16 · tester · In test → Passed · report 2: all checks green (E2E 65 passed, spec 5 of 5), every criterion verified
+- 2026-12-16 · finisher · Passed → Done · CHANGELOG updated; no new endpoints, messages or variables; no ADR required
 
 ### KB-047 · Automated target-size check (WCAG 2.2 SC 2.5.8)
 

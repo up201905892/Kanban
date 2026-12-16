@@ -371,6 +371,15 @@ Entry template:
 - **Documentation:** no new endpoints, messages or environment variables; no ADR required; no migrations; no new dependencies
 - **Lessons:** open items remain with their own tasks: NVDA + Chrome check (KB-044, João), target-size check (KB-047), skip to column (KB-048), re-audit after adopting the design system (KB-027). The "Decisions for João" entry in the daily log is not tester-owned and was not verified. No TODO found in the task's code; no secret found. Milestone "Quality and delivery" not reached (KB-031, KB-032 and KB-044 to KB-047 are still open).
 
+### KB-046 · Say that the card no longer exists after a 404 on a move — done on 2026-12-16
+
+- **Approving test report:** Report 2 (2026-12-16), commit 85a5b71 (the later commit only changes workflow records; no production code changed after it). Report 1 Failed because the new E2E was unreliable (the spec sent keys before dnd-kit registered the pick-up).
+- **Development iterations:** 2
+- **Delivered:** `BoardView.sendMove` (shared by pointer, keyboard, dialog and offline replay) announces `Could not move Card KB-n 'Title': it no longer exists.` once on a 404 with a tombstoned card, closes the dialog and focuses the next or previous tile or the column heading (`id="column-title-<id>"`, `tabIndex={-1}`); other failures keep the old message and rollback. Unit tests in `cards-flow.test.tsx` (404 and 500); E2E `e2e/move-deleted-card.spec.ts` (two contexts, B offline, replay gets 404; 5 of 5 repeated).
+- **CHANGELOG:** "Added: When a card you tried to move was deleted by someone else, the board now says ... it no longer exists ... (KB-046)."
+- **Documentation:** no new endpoints, messages or environment variables; no ADR required; no migrations; no new dependencies
+- **Lessons:** the keyboard-drop 404 path has no separate unit test (covered by the E2E). E2E specs with dnd-kit keyboard moves must wait for each announcement before the next key. No TODO found in the task's code; no secret found. Milestone "Board" not reached (KB-048 and KB-049 are still Planned).
+
 ## Milestones
 
 <!-- The finisher records here when an MVP phase is fully Done (e.g. "Foundations done — 2026-11-04"). -->

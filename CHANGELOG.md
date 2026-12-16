@@ -6,6 +6,7 @@ All notable changes to this project are recorded here, in the format of [Keep a 
 
 ### Added
 
+- When a card you tried to move was deleted by someone else, the board now says "Could not move Card KB-n 'Title': it no longer exists." instead of claiming it is back in its column, closes the card dialog if it was open, and moves focus to a neighbouring card or the column heading; this also applies to moves made while offline and sent after reconnecting (KB-046).
 - The Reports page now shows the velocity of the last 6 closed sprints: a bar chart of points committed against points completed, a text summary with the average completed per sprint, and a "Show velocity as table" button for the same numbers; with no closed sprint it says "Close a sprint to see velocity" (KB-026).
 - Cards can now carry labels: owners and members create, rename, recolour and delete project labels in the project settings (a name of up to 30 characters and one of 8 colours), and give a card up to 10 labels from a checkbox list in the card dialog; labels show on the card tiles with their name as text, viewers can see them, everyone sees changes live on the board, and the card history records which labels were added or removed (KB-014).
 - A card description can no longer go past 20,000 characters when several people paste or type at the same time: the server removes the excess from the end for everyone, the editor shows "N characters left" from 19,000 characters and "Description limit reached (20,000 characters)" at the limit, and a trim of your own text is announced politely (KB-040).
