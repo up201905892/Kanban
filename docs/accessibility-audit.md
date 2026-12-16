@@ -76,7 +76,7 @@ Legend: ok = meets the criterion, fixed = failed and was fixed in this task, see
 | Moves announced politely, failures assertively, in the shared live regions | ok (`move-cards.spec.ts`) |
 | Focus returns to the move handle after a drop | ok (`move-cards.spec.ts`) |
 | Remote changes do not steal focus and are not announced as noise | ok |
-| Target size (SC 2.5.8, 24 by 24 px minimum) of tile link and move handle | not measured in a browser; the stylesheet sets minimum widths of 1.5 rem and above on the small controls. Listed as O2 |
+| Target size (SC 2.5.8, 24 by 24 px minimum) of tile link and move handle | ok (KB-047): `e2e/target-size.spec.ts` measures every visible interactive element with `boundingBox()` on the log-in page, workspace list, members page, board, open card dialog, backlog and reports page, at the default viewport and at 360 px. After the CSS fix (`button` and `select` get a 1.5 rem minimum size) every target is at least 24 by 24 px or meets the spacing or inline-link exception coded in the spec. O2 closed |
 | 360 px: the board scrolls inside its own container, the page does not | ok |
 
 #### Card pattern (D9, option A) and SC 2.5.7
@@ -136,7 +136,7 @@ No other serious or critical axe violation was found on any route, logged in or 
 | ID | Severity | Item | Suggested handling |
 | --- | --- | --- | --- |
 | O1 | High for the release sign-off, none for the code | NVDA + Chrome spot check of drag-and-drop and live announcements. Not performed: it needs a real screen reader and is outside the automated criteria of KB-030 | **KB-044** (João): runs the 10-minute script below and records the result in this file |
-| O2 | Low | Target sizes (SC 2.5.8) were reviewed in the stylesheet but not measured in a browser | **KB-047**: automated Playwright bounding-box check |
+| O2 | Low | Target sizes (SC 2.5.8) were reviewed in the stylesheet but not measured in a browser | **KB-047**: automated Playwright bounding-box check. **Closed by KB-047** (2026-12-16): measured, two failures fixed with CSS, spec kept as a regression test |
 | O3 | Low | Large boards have two Tab stops per tile; a keyboard-only user must Tab through every tile to reach later columns | **KB-048**: jump between columns with the keyboard |
 | O4 | Low | Anything inside `@up201905892/ui` once KB-027 lands must be re-audited | **KB-027**: re-run `e2e/accessibility.spec.ts` as part of the adoption |
 

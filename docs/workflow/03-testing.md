@@ -1660,3 +1660,30 @@ Neither has an exception in the criteria (only the local `docker run` step does)
 **Observations (not failures):**
 1. The development entry says the keyboard-drop path has no separate unit test; it shares `sendMove` with the dialog path.
 2. The first full-suite run also stated the developer could not run E2E; the E2E is therefore verified for the first time here and is not stable.
+
+**Report 2 — 2026-12-16 — Passed**
+
+- **Commit tested:** `85a5b71` (with record commit `22721e3`; both in `develop` history, working tree clean before testing). PostgreSQL available. Tester test commits: none.
+
+| Check | Command or method | Result |
+| --- | --- | --- |
+| Build | `pnpm build` | ✔ |
+| Lint | `pnpm lint` | ✔ |
+| Types | `pnpm typecheck` | ✔ |
+| Unit and API | `pnpm test` (shared 215, web 367, api 544, root 10, all green) | ✔ |
+| E2E | `pnpm test:e2e` (65 passed, no failures); `move-deleted-card.spec.ts --repeat-each=5 --retries=0` passed 5 of 5 | ✔ |
+| Database | No schema change | n/a |
+
+**Acceptance criteria:**
+- [x] 404 with a tombstoned card announces `Could not move Card KB-n 'Title': it no longer exists.`, no "It is back in", focus on a neighbouring tile or the column heading: read in `BoardView.tsx` `sendMove` `onError` (tombstone check, assertive announce, dialog close, `focusAfterRender`); unit test in `cards-flow.test.tsx` and the E2E assert it.
+- [x] Every path shares `sendMove` (pointer, keyboard, dialog, offline replay): dialog covered by unit test, keyboard plus offline replay by the E2E (two contexts, B offline, A deletes, B moves by keyboard, B back online).
+- [x] Non-404 failures keep the old message and rollback: unit test with a 500 passes; the new branch only handles 404 plus tombstone.
+- [x] Said once: the unit test asserts it and the E2E uses an exact-text match (`toHaveText`) on the assertive region.
+- [x] Common criteria G1 (all checks green), U5, U6 (rollback kept for other errors).
+
+**Required tests:** unit present and meaningful; E2E present, waits for each dnd-kit announcement, stable in the full suite and 5 of 5 repeated; keyboard accessibility covered by the same E2E. API n/a.
+
+**Failures:** none. Failure 1 of report 1 is fixed (the spec had sent keys before dnd-kit registered the pick-up).
+
+**Observations (not failures):**
+1. The keyboard-drop 404 path has no separate unit test; it is covered by the E2E.

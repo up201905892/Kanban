@@ -11,6 +11,13 @@ body {
   line-height: 1.5;
 }
 
+/* WCAG 2.2 SC 2.5.8: every button and select is at least 24 by 24 CSS px (KB-047). */
+button,
+select {
+  min-width: 1.5rem;
+  min-height: 1.5rem;
+}
+
 main,
 .app-header {
   padding: 1rem;
