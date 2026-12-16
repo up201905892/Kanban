@@ -1008,3 +1008,23 @@ Entry template:
 - **New dependencies (G9):** none
 - **Notes for the tester:** no production code changed in this iteration. Failure 1 is addressed, and the offline replay path is now covered end to end by the E2E.
 - **Blocker:** none
+
+### KB-047 · Automated target-size check (WCAG 2.2 SC 2.5.8)
+
+**Iteration 1 — 2026-12-16**
+
+- **Status at the end:** Ready for test
+- **What was done:**
+  - `e2e/target-size.spec.ts` measures, with `boundingBox()`, every visible, enabled interactive element (links, buttons, inputs, selects, textareas and `role` button, link, menuitem, tab, option) on the log-in page, workspace list, members page, board, open card dialog, backlog and reports page, at the default viewport and at 360 px. All failures are collected and reported together with page, element and size.
+  - Exceptions are coded, not skipped: an inline link in a sentence, and the SC 2.5.8 spacing exception (`meetsSpacingException`). Disabled controls are not targets.
+  - Pure helper `e2e/target-size-rules.ts` (`isBigEnough`, `meetsSpacingException`) with unit tests in `scripts/target-size-rules.test.ts` (overlapping, touching, separate, large neighbour), run by the root `pnpm test`.
+  - First measurement found 2 failures, both at 360 px in the open card dialog page: the "Add card to To do" button (69.4 x 21 px) and the assignee select (296 x 19 px). Fixed with CSS only (U8): `button, select { min-width: 1.5rem; min-height: 1.5rem; }` in `apps/web/src/styles.css`.
+  - `docs/accessibility-audit.md`: board-table row "Target size (SC 2.5.8)" and row O2 updated with the result and KB-047; O2 closed.
+- **Changed files:** `e2e/target-size.spec.ts`, `e2e/target-size-rules.ts`, `scripts/target-size-rules.test.ts`, `apps/web/src/styles.css`, `docs/accessibility-audit.md`
+- **Migrations:** none
+- **Commit(s):** `133108c`
+- **Tests written by the developer:** unit (7, helper) and E2E (1 spec, 2 viewports).
+- **Local checks:** build ok · lint ok · typecheck ok · test ok (shared 215, web 367, api 544, root 18) · test:e2e ok (66 passed).
+- **New dependencies (G9):** none
+- **Notes for the tester:** the spec is expected to be re-run after KB-027 (library components). Menus (column menu) are only measured if open or visible on load; no popup is opened by the spec.
+- **Blocker:** none
