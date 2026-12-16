@@ -1629,3 +1629,34 @@ Neither has an exception in the criteria (only the local `docker run` step does)
 1. `.claude/settings.json` `Bash(railway *)`: see the criterion above; needs João.
 2. Render-specific facts cannot be checked offline: the Blueprint field names (notably `autoDeployTrigger: checksPass`), the free-plan sleep time (about 15 minutes), the database expiry (30 days) and `TRUST_PROXY=1` for Render's proxy. They are marked "check the current plan page" in `docs/deployment.md`, and KB-045 and the first Blueprint apply will confirm them.
 3. A real SIGTERM while `prisma migrate deploy` runs is tested only with an injected signal source; the behaviour is simple (child killed, exit 1) and the process-level cases required by the specification all pass.
+
+## KB-046 · Say that the card no longer exists after a 404 on a move
+
+**Report 1 — 2026-12-16 — Failed**
+
+- **Commit tested:** `e2a5d4b` (with record commit `466cbc9`; both in `develop` history; the only uncommitted change was the status update in Planning). PostgreSQL available. Tester test commits: none.
+
+| Check | Command or method | Result |
+| --- | --- | --- |
+| Build | `pnpm build` | ✔ |
+| Lint | `pnpm lint` | ✔ |
+| Types | `pnpm typecheck` | ✔ |
+| Unit and API | `pnpm test` (web 367, api 544, root 10, all green) | ✔ |
+| E2E | `pnpm test:e2e` (64 passed, 1 failed after its retry: `e2e/move-deleted-card.spec.ts`) | ✘ |
+| Database | No schema change | n/a |
+
+**Acceptance criteria:**
+- [~] 404 with tombstoned card announces `Could not move Card KB-n 'Title': it no longer exists.`, no "It is back in", focus not on body: read in `BoardView.tsx` (`sendMove`, lines ~700-715) and covered by the updated unit test in `cards-flow.test.tsx` (passes). The new E2E that proves it in a real browser failed in the full suite (see Failures).
+- [~] Every path (pointer, keyboard, dialog, offline replay) goes through `sendMove`, so the rule is shared; only the dialog path has a unit test and the offline replay path is only covered by the failing E2E. Not verified end to end.
+- [x] Non-404 failures keep the old message and rollback: unit test with a 500 passes.
+- [~] Said once: unit test asserts it; the E2E assertion that would confirm it in a browser did not pass in the suite.
+- [~] Common criteria G1, U5, U6: G1 not met (E2E is not green).
+
+**Required tests:** unit present and passing; E2E present but not reliable (see below); accessibility check is the same E2E.
+
+**Failures:**
+1. **E2E `e2e/move-deleted-card.spec.ts:10` fails in the full `pnpm test:e2e` run, including its retry.** Steps: run `pnpm test:e2e`. Expected: after B goes back online, B's `live-assertive` region reads `Could not move Card GN-2 'Doomed': it no longer exists.` Actual: the region stays empty for the full 20 s (`Received: ""`, line 60). Run alone (`pnpm test:e2e e2e/move-deleted-card.spec.ts --retries=0`) it passes in 7 s, so the result depends on timing or load: a flaky test or a real race in the offline replay path (the developer's note already flagged the replay timing as the risky part). Likely files: `/home/runner/work/Kanban/Kanban/e2e/move-deleted-card.spec.ts` (the offline/online sequence), `/home/runner/work/Kanban/Kanban/apps/web/src/features/board/BoardView.tsx` (`sendMove` `onError`; the announcement may be lost if the mutation is dropped, or replayed after the tile and tombstone state changed, when the connection returns). The task allows a Playwright route answering with the real A1 404 body if the offline path cannot be made deterministic; that has not been done.
+
+**Observations (not failures):**
+1. The development entry says the keyboard-drop path has no separate unit test; it shares `sendMove` with the dialog path.
+2. The first full-suite run also stated the developer could not run E2E; the E2E is therefore verified for the first time here and is not stable.

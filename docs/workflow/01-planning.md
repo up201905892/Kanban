@@ -101,6 +101,7 @@ Rationale: no external dependency or vendor for a core security path; sessions a
 - **Deploys:** Render auto-deploy on push, triggered only after CI checks pass; no GitHub Actions deploy workflow (the Railway workflow proposal is withdrawn).
 - **Accepted free-plan limits, documented rather than avoided:** the service sleeps after a period without traffic (the first request after that waits for a cold start, and clients reconnect through KB-021); the free database expires after a fixed period unless upgraded, and has no managed backups, so the `pg_dump` runbook is the only backup. The previous constraint "app sleeping disabled" no longer holds on this plan.
 - Until KB-031 adds start-up migrations, João runs migrations by hand from his machine (`pnpm db:migrate` against the external database URL), as he did for the first deploy.
+- **Live state reported by João (Answer KB-031, 2026-12-16, `approvals.md`):** the image builds on Render and the app works (sign-up and workspaces). Migrations were applied by a **Docker Command override** on `kanban` (`sh -c "node node_modules/prisma/build/index.js migrate deploy && exec node dist/server.js"`), because the image he deployed did not run them and `prisma migrate deploy` from his machine failed with `P1001` (database not reachable). The override keeps `node` as the process that receives SIGTERM (`exec`), but it bypasses the KB-031 start entry (`node dist/start.js`, which since commit e5e7b40 runs the migrations itself) and differs from `docs/deployment.md` ("leave the start command empty"). Open points for João: which commit the deploy ran, removing the override once a commit with e5e7b40 is live, and the `P1001` from his machine, which also blocks the KB-045 backup drill and the operator CLI (both use the external URL). The backup drill is not done (KB-045).
 
 Original decision (2026-10-21), kept for the record:
 
@@ -265,6 +266,7 @@ Lines from `approvals.md` already handled by the planner (prevents applying the 
 | 2026-11-26 | Answer | KB-031 (Render manual deploy: service names `kanban` and `kanban-db`, free plan, manual migrations applied to D4, KB-031 and KB-045; the image-build, app-works and backup-drill fields still hold template placeholders and were not treated as results) | 2026-11-26 |
 | 2026-12-14 | Approve | KB-027, KB-030, KB-031, KB-044 to KB-049 (KB-027 still waits for `@up201905892/ui` on npm; KB-044 and KB-045 wait for João's manual results) | 2026-12-15 |
 | 2026-12-14 | Answer | KB-031 (ignore the 2026-11-26 placeholders; image build, app check and backup drill are reported in KB-045; recorded in KB-031 and KB-045) | 2026-12-15 |
+| 2026-12-16 | Answer | KB-031 (image build on Render ok, app works, migrations via a Docker Command override after `P1001` from João's machine, backup drill not done; recorded in D4, KB-031 and KB-045; no status changes; deployed commit and override removal asked back to João) | 2026-12-16 |
 
 Note: the first row of the `approvals.md` table (`YYYY-MM-DD · Approve · KB-001 to KB-008`, in italics) is the usage example, not a decision; it is not applied. KB-001 to KB-004 and KB-010 were approved in the conversation on 2026-10-24.
 
@@ -1452,6 +1454,7 @@ Task template (copy for each new task):
 - 2026-12-15 · developer · In development → Ready for test · commit e5e7b40
 - 2026-12-15 · tester · Ready for test → In test · testing started
 - 2026-12-15 · tester · In test → Passed · report 2: all checks green, criteria verified; `Bash(railway *)` in João's `.claude/settings.json` accepted as a known exception and flagged
+- 2026-12-16 · planner · Passed (no status change) · João's Answer KB-031 (approvals.md, 2026-12-16) recorded: image build on Render ok; app works (sign-up and workspaces); migrations applied by a Docker Command override on `kanban` (`sh -c "node node_modules/prisma/build/index.js migrate deploy && exec node dist/server.js"`) because the image he deployed did not run them and `prisma migrate deploy` from his machine failed with `P1001`; backup drill not done (KB-045). The current `Dockerfile` (`CMD ["node", "dist/start.js"]`) and `apps/api/src/start.ts` do run `prisma migrate deploy` before listening, so the report most likely comes from a deploy of a commit before e5e7b40 (KB-031's revision); asked back to João: which commit was deployed. No change to KB-031's criteria or status. If a deploy of e5e7b40 or later with the override removed still does not apply migrations, that is a defect and the planner proposes a fix task. The override bypasses the start entry and contradicts `docs/deployment.md` ("leave the start command empty"); recommendation to João: remove it once a commit with e5e7b40 is live and check the deploy log for the start entry's migration output
 
 ### KB-032 · README with demo
 
@@ -1928,6 +1931,7 @@ Task template (copy for each new task):
 **History:**
 - 2026-11-26 · planner · created as Proposed · from João's two Change lines on KB-031 (approvals.md, 2026-11-26): the Docker image build (size check) and the `pg_dump`/`pg_restore` drill become a follow-up done by João. His Answer KB-031 of the same day leaves the "Image build on Render" and "Backup drill" fields unfilled, so nothing of this task is recorded as done yet
 - 2026-12-15 · planner · Proposed → Planned · approved by João (approvals.md, 2026-12-14); João's Answer KB-031 of the same day confirms the image build, the app check and the backup drill are reported here (the 2026-11-26 placeholders are ignored). Manual task: the developer only takes it after KB-031 is Done and João has reported the results (`Answer | KB-045 | …` or his own commit to `docs/deployment.md`)
+- 2026-12-16 · planner · Planned (no status change) · partial results from João's Answer KB-031 (approvals.md, 2026-12-16), recorded here because they belong to this task: **image build on Render: ok** (counts for the build part of the image criterion; the size from a local `docker images` and the commit are still missing); **app works: yes** (sign-up and workspaces on the deployed service; this is not the container smoke criterion, which needs `@smoke` against a local container and a clean `docker stop`); **migrations** were applied by a Docker Command override on `kanban` (`sh -c "node node_modules/prisma/build/index.js migrate deploy && exec node dist/server.js"`), so the "migrations applied by the start entry" part is not shown yet; `prisma migrate deploy` from João's machine failed with `P1001`; **backup drill: not done**; Render `TRUST_PROXY` check: not reported. The task stays Planned and is not complete: the developer still waits for KB-031 to be Done and for João's `Answer | KB-045 | …` with the remaining results. Risk noted for João: the drill's `pg_dump` uses the same external URL that returned `P1001`, so external access to `kanban-db` (Render's inbound IP rules for the database, and `sslmode=require` in the URL) must work first. When the developer takes the task, the development entry also quotes this line, so the override and the `P1001` reach `docs/deployment.md` with the other results
 
 ### KB-046 · Say that the card no longer exists after a 404 on a move
 
@@ -1958,6 +1962,10 @@ Task template (copy for each new task):
 - 2026-12-15 · planner · Proposed → Planned · approved by João (approvals.md, 2026-12-14)
 - 2026-12-16 · developer · Planned → In development · started
 - 2026-12-16 · developer · In development → Ready for test · commit e2a5d4b
+- 2026-12-16 · tester · Ready for test → In test · testing started
+- 2026-12-16 · tester · In test → Failed · report 1: new E2E `move-deleted-card.spec.ts` fails in the full suite (and its retry), passes alone; replay announcement not reliable
+- 2026-12-16 · developer · Failed → In development · fixing report 1
+- 2026-12-16 · developer · In development → Ready for test · commit 85a5b71 · the E2E sent keys without waiting for dnd-kit announcements, so no move was sent; spec fixed, full E2E green
 
 ### KB-047 · Automated target-size check (WCAG 2.2 SC 2.5.8)
 

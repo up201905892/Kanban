@@ -995,3 +995,16 @@ Entry template:
   - Please run `e2e/move-deleted-card.spec.ts` with a database; the replay timing (offline then online, possible delete event arriving first) is the part most likely to need adjustment. Either order ends in the same tombstoned state and message.
   - There is no separate unit test for the keyboard-drop path on 404; it shares `sendMove` with the dialog path that is tested.
 - **Blocker:** none
+
+**Iteration 2 — 2026-12-16 (fix for test report 1)**
+
+- **Status at the end:** Ready for test
+- **What was done:** Root cause found by logging the spec: it was not a race in the offline replay or in `BoardView.tsx`. The spec pressed Space, ArrowRight, Space with no wait, so dnd-kit had not yet registered the pick-up when ArrowRight arrived; the drop was announced as "dropped; it stays in To do, position 2 of 3", no move was sent, and the assertive region stayed empty. It failed on its own here as well (the tester saw it pass alone by timing). The spec now waits for each polite announcement (`Picked up`, `moved to In progress`, `dropped in In progress`) before the next key, like `move-cards.spec.ts`. The offline replay path stays real (no Playwright route needed): the replayed move gets 404, `tombstoneOn404` sets the tombstone, and the new message is announced.
+- **Changed files:** `e2e/move-deleted-card.spec.ts`
+- **Migrations:** none
+- **Commit(s):** `85a5b71`
+- **Tests written by the developer:** none new; E2E fixed.
+- **Local checks:** build ok · lint ok · typecheck ok · test ok (shared 215, web 367, api 544, root 10) · test:e2e ok (65 passed, no retry); the spec alone with `--repeat-each=5 --retries=0` passed 5 of 5.
+- **New dependencies (G9):** none
+- **Notes for the tester:** no production code changed in this iteration. Failure 1 is addressed, and the offline replay path is now covered end to end by the E2E.
+- **Blocker:** none
