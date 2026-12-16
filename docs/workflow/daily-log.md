@@ -16,6 +16,19 @@ Template:
 - **Next step:** …
 -->
 
+## 2026-12-16
+
+- **Decisions for João:**
+  - **The tester could not run today.** Its shell refused git and environment commands ("requires approval"), so KB-046 was not tested. The developer also had no PostgreSQL, so the new E2E spec `e2e/move-deleted-card.spec.ts` has never run. Check the tester's permissions in `.claude/settings.json` and that PostgreSQL and `DATABASE_URL` are available in the workflow. Nothing was worked around.
+  - **KB-031 is still `Passed` but not closed** (see 2026-12-15): remove `"Bash(railway *)"` from `.claude/settings.json` line 34, or add `Unblock | KB-031 | accept the exception` to `approvals.md`.
+  - **Yours, not agent work:** KB-044 (NVDA spot check) and KB-045 (production image and backup drill).
+- **Done:** none
+- **Tested:** none (KB-046 attempted, blocked, status unchanged)
+- **Developed:** KB-046 (Ready for test; unit tests, build, lint and typecheck pass; E2E not run)
+- **Proposals awaiting approval:** none
+- **Rule violations found:** none
+- **Next step:** test KB-046 once the tester can run. I did not start KB-047, to avoid piling up untested work.
+
 ## 2026-12-15
 
 - **Decisions for João:**
