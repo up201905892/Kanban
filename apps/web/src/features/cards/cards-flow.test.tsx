@@ -309,14 +309,39 @@ describe('moving cards', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Move card' }));
     await waitFor(() =>
       expect(screen.getByTestId('live-assertive')).toHaveTextContent(
-        "Could not move Card KB-2 'Card 2': Resource not found",
+        "Could not move Card KB-2 'Card 2': it no longer exists.",
       ),
     );
     await waitFor(() => expect(screen.queryByRole('link', { name: 'KB-2 Card 2' })).toBeNull());
     expect(screen.getByRole('link', { name: 'KB-1 Card 1' })).toBeVisible();
-    // The announcement is the existing rollback message, said once.
+    // Said once, and it does not claim the card is back (KB-046).
     expect(screen.getByTestId('live-assertive').textContent).toBe(
-      "Could not move Card KB-2 'Card 2': Resource not found. It is back in To do.",
+      "Could not move Card KB-2 'Card 2': it no longer exists.",
+    );
+    expect(screen.getByTestId('live-assertive').textContent).not.toContain('It is back in');
+    // The dialog closed and focus is on a tile (never body).
+    expect(screen.queryByRole('dialog')).toBeNull();
+    await waitFor(() => expect(document.body).not.toHaveFocus());
+  });
+
+  it('keeps the rollback message for a 500 on the move (KB-046)', async () => {
+    stubFetch({
+      ...server('owner', [card(1), card(2)]),
+      [`POST /api/cards/${kid(2)}/move`]: () =>
+        jsonResponse(500, { error: { code: 'INTERNAL', message: 'Server error' } }),
+    });
+    const user = board(`/projects/${PID}/cards/2`);
+    const dialog = await screen.findByRole('dialog', { name: 'Card KB-2' });
+    await user.selectOptions(within(dialog).getByLabelText('Column'), 'In progress');
+    await user.click(within(dialog).getByRole('button', { name: 'Move card' }));
+    await waitFor(() =>
+      expect(screen.getByTestId('live-assertive')).toHaveTextContent(
+        /Could not move Card KB-2 'Card 2': .*It is back in To do\./,
+      ),
+    );
+    const todo = screen.getByRole('region', { name: 'Column To do' });
+    await waitFor(() =>
+      expect(within(todo).getByRole('link', { name: 'KB-2 Card 2' })).toBeVisible(),
     );
   });
 });

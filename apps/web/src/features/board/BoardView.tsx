@@ -50,6 +50,9 @@ import { ColumnMenu, type ColumnMenuItem } from './ColumnMenu';
 import { useBoard, useCreateColumn, useDeleteColumn, useUpdateColumn } from './api';
 import { cardsOf, isOwnSpot, layoutOf, neighboursAt, sortColumns } from './ordering';
 import { useBoardEvents } from './useBoardEvents';
+import { tombstonesOf } from './tombstones';
+import { isApiError } from '../../lib/api';
+import { useQueryClient } from '@tanstack/react-query';
 
 /** Which column of a drag layout holds `id` (a card id) or is `id` (a column id). */
 function containerOf(layout: Record<string, string[]>, id: string): string | undefined {
@@ -73,6 +76,7 @@ const POINTER_SENSOR_OPTIONS = { activationConstraint: { distance: 5 } };
 const KEYBOARD_SENSOR_OPTIONS = { coordinateGetter: sortableKeyboardCoordinates };
 
 const triggerIdOf = (columnId: string) => `column-menu-${columnId}`;
+const columnTitleId = (columnId: string) => `column-title-${columnId}`;
 const ADD_BUTTON_ID = 'add-column-button';
 
 const validate = (name: string): string | undefined => {
@@ -100,7 +104,7 @@ function ColumnTitle({
 }: ColumnTitleProps) {
   if (editing) return <ColumnNameEditor column={column} onCancel={onCancel} onSave={onSave} />;
   return (
-    <h2 className="column-title">
+    <h2 className="column-title" id={columnTitleId(column.id)} tabIndex={-1}>
       {canManage ? (
         <button type="button" onClick={onStartEdit} title="Rename column">
           {column.name}
@@ -315,6 +319,7 @@ export function BoardView({
   onCloseCard,
 }: BoardViewProps) {
   const announce = useAnnounce();
+  const tombstones = tombstonesOf(useQueryClient());
   const board = useBoard(project.id);
   // Names for the assignee initials and the card dialog; the board still works without them.
   const members = useMembers(project.workspaceId).data ?? NO_MEMBERS;
@@ -692,6 +697,19 @@ export function BoardView({
       { id: card.id, columnId, ...neighboursAt(ids, index) },
       {
         onError: (error) => {
+          // The card was deleted by someone else (KB-046): its tile is already gone (KB-039), so
+          // say that instead of "It is back in ..." and move focus to a neighbour or the heading.
+          if (isApiError(error) && error.status === 404 && tombstones.cards.has(card.id)) {
+            announce(`Could not move ${label(card)}: it no longer exists.`, 'assertive');
+            onCloseCard();
+            const siblings = layoutOf(data)[start.columnId] ?? [];
+            const at = Math.max(siblings.indexOf(card.id), 0);
+            const next = [...siblings.slice(at + 1), ...siblings.slice(0, at).reverse()].find(
+              (id) => id !== card.id && !tombstones.cards.has(id),
+            );
+            focusAfterRender.current = next ? cardTileId(next) : columnTitleId(start.columnId);
+            return;
+          }
           announce(
             replayFailureMessage(error, {
               queuedOffline,
