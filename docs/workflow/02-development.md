@@ -973,3 +973,25 @@ Entry template:
   - Prisma's client had to be generated (`prisma generate`, part of `pnpm build`) before the test file could import it; nothing to change in the repository.
   - The two boundary cases for renewal use `lastUsedAt` exactly 24 h and 24 h + 1 ms before `now`; the expiry boundary follows `isExpired` (`expiresAt <= now` is expired).
 - **Blocker:** none
+
+### KB-046 · Say that the card no longer exists after a 404 on a move
+
+**Iteration 1 — 2026-12-16**
+
+- **Status at the end:** Ready for test
+- **What was done:**
+  - `BoardView.sendMove` (shared by pointer drop, keyboard drop and the dialog "Move to...") now checks, in `onError`, for a `404` whose card is tombstoned (KB-039). It then announces, assertively and once, `Could not move Card KB-n 'Title': it no longer exists.`, closes the card dialog, and sets focus to the next tile in the column (then the previous one), or to the column heading when the column has no other card. Other failures keep the old rollback message and U6 rollback.
+  - The same branch handles a move replayed after being queued offline (KB-021): the tombstone check runs before `replayFailureMessage`, so the generic "was deleted while you were offline" text is not used for moves.
+  - The column heading (`h2`) got `id="column-title-<id>"` and `tabIndex={-1}` so it can receive focus programmatically.
+  - Unit tests (`cards-flow.test.tsx`): the KB-039 404 test now expects the new message exactly once, no "It is back in", dialog closed, focus not on body; new test that a `500` keeps "It is back in To do." and the tile returns.
+  - E2E `e2e/move-deleted-card.spec.ts`: two contexts, B offline, A deletes the card, B moves it with the keyboard, B goes online; the replay gets 404 and B's assertive region shows the new message, the tile is gone, focus is on a tile or column heading.
+- **Changed files:** `apps/web/src/features/board/BoardView.tsx`, `apps/web/src/features/cards/cards-flow.test.tsx`, `e2e/move-deleted-card.spec.ts`
+- **Migrations:** none
+- **Commit(s):** `e2a5d4b`
+- **Tests written by the developer:** unit (2, as above) and E2E (1, offline replay path).
+- **Local checks:** build ok · lint ok · typecheck ok · test: web ok (367); api and root suites not run (no PostgreSQL in this environment, no server change) · test:e2e NOT run: signup returned 500 because no database is available here, so the new E2E spec is unverified.
+- **New dependencies (G9):** none
+- **Notes for the tester:**
+  - Please run `e2e/move-deleted-card.spec.ts` with a database; the replay timing (offline then online, possible delete event arriving first) is the part most likely to need adjustment. Either order ends in the same tombstoned state and message.
+  - There is no separate unit test for the keyboard-drop path on 404; it shares `sendMove` with the dialog path that is tested.
+- **Blocker:** none

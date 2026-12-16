@@ -53,7 +53,7 @@ Statuses: `Proposed` → `Planned` → `In development` → `Ready for test` →
 | KB-043 | Re-check that the room's resource still exists after a WebSocket join | Real time | Medium | KB-033 | Done |
 | KB-044 | Screen-reader spot check with NVDA + Chrome (done by João) | Quality and delivery | Medium | KB-030 | Planned |
 | KB-045 | Verify the production image and run the backup drill (done by João) | Quality and delivery | Medium | KB-031 | Planned |
-| KB-046 | Say that the card no longer exists after a 404 on a move | Board | Medium | KB-039 | Planned |
+| KB-046 | Say that the card no longer exists after a 404 on a move | Board | Medium | KB-039 | Ready for test |
 | KB-047 | Automated target-size check (WCAG 2.2 SC 2.5.8) | Quality and delivery | Low | KB-030 | Planned |
 | KB-048 | Jump between columns with the keyboard | Board | Low | KB-028 | Planned |
 | KB-049 | Move a picked-up card to the top or bottom of its column | Board | Low | KB-015, KB-028 | Planned |
@@ -1956,6 +1956,8 @@ Task template (copy for each new task):
 **History:**
 - 2026-11-26 · planner · created as Proposed · from João's Answer "2026-11-24 follow-up" (approvals.md, 2026-11-26): "Plan the fix: after a 404 on a card move, do not announce 'It is back in To do.'"
 - 2026-12-15 · planner · Proposed → Planned · approved by João (approvals.md, 2026-12-14)
+- 2026-12-16 · developer · Planned → In development · started
+- 2026-12-16 · developer · In development → Ready for test · commit e2a5d4b
 
 ### KB-047 · Automated target-size check (WCAG 2.2 SC 2.5.8)
 
