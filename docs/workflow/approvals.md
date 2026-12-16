@@ -32,6 +32,7 @@ How to use it: add one line per decision (on GitHub, on the `develop` branch, ev
 | 2026-11-26 | Answer | KB-031 | Deployed by hand on Render (free): web service "kanban" (Docker, branch develop, health check /health/ready) and Postgres 17 "kanban-db", migrations run from my machine with pnpm db:migrate. Image build on Render: <ok / failed: ...>. App works: <yes / problems: ...>. Backup drill: <done / not done>. render.yaml must use these service names |
 | 2026-12-14 | Approve | KB-027, KB-030, KB-031, KB-044 to KB-049 | Approve every remaining task; develop as dependencies close |
 | 2026-12-14 | Answer | KB-031 | Ignore the placeholders in the 2026-11-26 line: the image build, the app check and the backup drill are reported in KB-045 |
+| 2026-12-16 | Answer | KB-031 | Image build on Render: ok. App works: yes (sign-up and workspaces). Migrations: applied by a Docker Command override on the kanban service (sh -c node node_modules/prisma/build/index.js migrate deploy && exec node dist/server.js), because the image does not run them and prisma migrate deploy from my machine failed with P1001. Backup drill: not done (KB-045) |
 
 Possible decisions:
 
