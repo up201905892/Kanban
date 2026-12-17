@@ -1049,3 +1049,23 @@ Entry template:
 - **New dependencies (G9):** none
 - **Notes for the tester:** the E2E checks axe (serious/critical) and the keyboard path; the target-size spec (KB-047) still passes with the new links. Suggestion for the planner: none.
 - **Blocker:** none
+
+### KB-049 · Move a picked-up card to the top or bottom of its column
+
+**Iteration 1 — 2026-12-17**
+
+- **Status at the end:** Ready for test
+- **What was done:**
+  - Custom dnd-kit keyboard coordinate getter in `BoardView.tsx`: Home and End while a card is held return the coordinates of the first (top edge) or last (bottom edge) card of the column the held card is in; every other key still goes to `sortableKeyboardCoordinates`. The held card then goes through the normal `over` path, so each press is announced like an arrow step ("moved to In progress, position 1 of 120"), the keyboard sensor scrolls the column, and the drop uses the existing move request (neighbours before the first or after the last card; no new ordering logic).
+  - Already first (Home) or last (End): nothing moves and "... is already first: In progress, position 1 of 120" is announced.
+  - While a card is held, `CardList.tsx` keeps the first and last tiles of its column rendered (the virtualizer's `keep` list) so their drop targets exist on a virtualized column.
+  - Pick-up announcement, the screen-reader drag instructions and the board help text mention Home and End.
+  - Pure rule `edgeTarget` in `edge-move.ts`. Home/End on a tile that is not held keep moving focus (KB-028, existing test in `board-virtualized.test.tsx`; the new E2E also presses End on a tile).
+- **Changed files:** `apps/web/src/features/board/BoardView.tsx`, `apps/web/src/features/board/CardList.tsx`, `apps/web/src/features/board/edge-move.ts`, `apps/web/src/features/board/edge-move.test.ts`, `e2e/move-to-edge.spec.ts`
+- **Migrations:** none
+- **Commit(s):** `eefdf14`
+- **Tests written by the developer:** unit (`edgeTarget`: first, last, already at the edge, empty column, 5 tests), E2E (1, 600-card board: pick up the 300th card, Home, Home again, drop, second browser sees it first, reload; End on the first card, drop, reload; End on an unheld tile moves focus; Escape after Home cancels).
+- **Local checks:** build ok · lint ok · typecheck ok · test ok (web, api 544, root 18) · test:e2e ok (68 passed).
+- **New dependencies (G9):** none
+- **Notes for the tester:** the getter relies on dnd-kit droppable rects of the first and last tiles, verified only in the E2E (real layout); jsdom cannot cover it. Not covered by an automated test: Home/End after moving the card to another column with ArrowRight (the getter uses the card's current column from the drag layout). Suggestion for the planner: none.
+- **Blocker:** none

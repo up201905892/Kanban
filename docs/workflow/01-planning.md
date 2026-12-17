@@ -56,7 +56,7 @@ Statuses: `Proposed` → `Planned` → `In development` → `Ready for test` →
 | KB-046 | Say that the card no longer exists after a 404 on a move | Board | Medium | KB-039 | Done |
 | KB-047 | Automated target-size check (WCAG 2.2 SC 2.5.8) | Quality and delivery | Low | KB-030 | Done |
 | KB-048 | Jump between columns with the keyboard | Board | Low | KB-028 | Done |
-| KB-049 | Move a picked-up card to the top or bottom of its column | Board | Low | KB-015, KB-028 | Planned |
+| KB-049 | Move a picked-up card to the top or bottom of its column | Board | Low | KB-015, KB-028 | Ready for test |
 
 **Priority rule used:** High = blocks at least one other High/Medium task on the path to the v1.0 release; Medium = MVP scope that blocks nothing (or only Medium tasks at the end of the plan); Low = MVP scope that is the first candidate to move to v1.1 if the schedule slips.
 
@@ -2065,3 +2065,5 @@ Task template (copy for each new task):
 **History:**
 - 2026-11-26 · planner · created as Proposed · from João's Answer "2026-11-19 follow-ups" (approvals.md, 2026-11-26): "Plan (2) 'jump to card' / 'Move to top/bottom' keyboard shortcut"; the focus jump already exists (Home/End on a tile, KB-028), so the task covers moving a held card
 - 2026-12-15 · planner · Proposed → Planned · approved by João (approvals.md, 2026-12-14)
+- 2026-12-17 · developer · Planned → In development · started
+- 2026-12-17 · developer · In development → Ready for test · commit eefdf14
