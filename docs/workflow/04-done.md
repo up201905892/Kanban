@@ -398,6 +398,15 @@ Entry template:
 - **Documentation:** no new endpoints, messages or environment variables; no ADR required; no migrations; no new dependencies
 - **Lessons:** suggestions for the planner: the E2E focuses the last jump link with `.focus()` instead of Tab from the page start, and the empty-column rule is not covered by E2E. No TODO found in the task's code; no secret found. Milestone "Board" not reached (KB-049 is still Planned).
 
+### KB-049 · Move a picked-up card to the top or bottom of its column — done on 2026-12-17
+
+- **Approving test report:** Report 1 (2026-12-17), commit eefdf14 (later commits only add a tester E2E spec and workflow records; no production code changed after it)
+- **Development iterations:** 1
+- **Delivered:** Home and End while a card is held move it to the first or last position of the column it is over (custom dnd-kit keyboard coordinate getter in `BoardView.tsx`, pure rule `edgeTarget` in `edge-move.ts`, first and last tiles kept rendered in `CardList.tsx` while held); each press announced politely, "already first/last" announced when nothing moves; pick-up text, drag instructions and board help mention the keys; the drop uses the existing move API. Tests: unit (`edge-move.test.ts`), E2E `e2e/move-to-edge.spec.ts` and tester spec `e2e/move-to-edge-other-column.spec.ts`.
+- **CHANGELOG:** "Added: Keyboard users can now move a picked-up card to the top or bottom of its column with Home and End ... (KB-049)."
+- **Documentation:** no new endpoints, messages or environment variables; no ADR required; no migrations; no new dependencies
+- **Lessons:** suggestion for the planner: the empty-target-column Home/End case is covered only by the unit test, not by an E2E. No TODO found in the task's code; no secret found. Milestone "Board" reached.
+
 ## Milestones
 
 <!-- The finisher records here when an MVP phase is fully Done (e.g. "Foundations done — 2026-11-04"). -->
@@ -408,3 +417,4 @@ Entry template:
 - Real time done — 2026-11-26 (KB-016, KB-017, KB-018, KB-019, KB-020, KB-021, KB-033, KB-037, KB-039, KB-040, KB-043)
 - Reports and history done — 2026-11-27 (KB-024, KB-025, KB-026)
 - Authentication and workspaces follow-ups done — 2026-11-30 (KB-038, KB-042)
+- Board done — 2026-12-17 (KB-010, KB-011, KB-012, KB-013, KB-014, KB-015, KB-034, KB-046, KB-048, KB-049; KB-036 was rejected)

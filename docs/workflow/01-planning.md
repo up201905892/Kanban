@@ -56,7 +56,7 @@ Statuses: `Proposed` → `Planned` → `In development` → `Ready for test` →
 | KB-046 | Say that the card no longer exists after a 404 on a move | Board | Medium | KB-039 | Done |
 | KB-047 | Automated target-size check (WCAG 2.2 SC 2.5.8) | Quality and delivery | Low | KB-030 | Done |
 | KB-048 | Jump between columns with the keyboard | Board | Low | KB-028 | Done |
-| KB-049 | Move a picked-up card to the top or bottom of its column | Board | Low | KB-015, KB-028 | Passed |
+| KB-049 | Move a picked-up card to the top or bottom of its column | Board | Low | KB-015, KB-028 | Done |
 
 **Priority rule used:** High = blocks at least one other High/Medium task on the path to the v1.0 release; Medium = MVP scope that blocks nothing (or only Medium tasks at the end of the plan); Low = MVP scope that is the first candidate to move to v1.1 if the schedule slips.
 
@@ -2069,3 +2069,4 @@ Task template (copy for each new task):
 - 2026-12-17 · developer · In development → Ready for test · commit eefdf14
 - 2026-12-17 · tester · Ready for test → In test · testing started
 - 2026-12-17 · tester · In test → Passed · report 1, all checks green, 69 E2E, Home/End after ArrowRight covered by a new E2E
+- 2026-12-17 · finisher · Passed → Done · definition of done met, CHANGELOG updated, milestone "Board" reached

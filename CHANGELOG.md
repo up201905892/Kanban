@@ -6,6 +6,7 @@ All notable changes to this project are recorded here, in the format of [Keep a 
 
 ### Added
 
+- Keyboard users can now move a picked-up card to the top or bottom of its column with Home and End (also after moving it to another column with the arrow keys); each press is announced, for example "position 1 of 120", Space drops it and Escape cancels, and the pick-up instructions and board help mention the keys (KB-049).
 - Keyboard users can now reach any column quickly: a "Jump to column" list at the start of the board has one link per column (for example "Done, 12 cards") that moves focus to its first card, and the Left and Right arrow keys on a card move focus to the card at the same position in the neighbouring column; while a card is picked up the arrows still move it (KB-048).
 - When a card you tried to move was deleted by someone else, the board now says "Could not move Card KB-n 'Title': it no longer exists." instead of claiming it is back in its column, closes the card dialog if it was open, and moves focus to a neighbouring card or the column heading; this also applies to moves made while offline and sent after reconnecting (KB-046).
 - The Reports page now shows the velocity of the last 6 closed sprints: a bar chart of points committed against points completed, a text summary with the average completed per sprint, and a "Show velocity as table" button for the same numbers; with no closed sprint it says "Close a sprint to see velocity" (KB-026).
