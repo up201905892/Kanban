@@ -389,6 +389,15 @@ Entry template:
 - **Documentation:** no new endpoints, messages or environment variables; no ADR required; no migrations; no new dependencies
 - **Lessons:** suggestion for the planner: tighten the spec when it is re-run after KB-027 (assert the column menu trigger and "Add column" are present, and open the column menu to measure its items). No TODO found in the task's code; no secret found. Milestone "Quality and delivery" not reached (KB-032, KB-044, KB-045 and others are still open).
 
+### KB-048 · Jump between columns with the keyboard — done on 2026-12-17
+
+- **Approving test report:** Report 1 (2026-12-17), commit e43d268 (later commits only change workflow records; no production code changed after it)
+- **Development iterations:** 1
+- **Delivered:** "Jump to column" `nav` in `BoardView.tsx` (one link per column, "Name, N cards", off-screen until focused); ArrowLeft/ArrowRight on a tile move focus to the same index in the neighbouring column (`CardList.tsx`, pure rule `targetIndexInColumn` in `column-jump.ts`, virtualized targets revealed through `registerReveal`, `heldRef` guard while a card is held); keys explained with visually hidden text and `aria-describedby`; `docs/accessibility-audit.md` D9 note updated and O3 closed. Tests: unit, component and E2E `e2e/column-jump.spec.ts` (600-card board, axe).
+- **CHANGELOG:** "Added: Keyboard users can now reach any column quickly: a "Jump to column" list ... (KB-048)."
+- **Documentation:** no new endpoints, messages or environment variables; no ADR required; no migrations; no new dependencies
+- **Lessons:** suggestions for the planner: the E2E focuses the last jump link with `.focus()` instead of Tab from the page start, and the empty-column rule is not covered by E2E. No TODO found in the task's code; no secret found. Milestone "Board" not reached (KB-049 is still Planned).
+
 ## Milestones
 
 <!-- The finisher records here when an MVP phase is fully Done (e.g. "Foundations done — 2026-11-04"). -->
