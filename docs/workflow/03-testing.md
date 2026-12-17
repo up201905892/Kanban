@@ -1716,3 +1716,34 @@ Neither has an exception in the criteria (only the local `docker run` step does)
 
 **Observations (not failures):**
 1. The spec does not assert that the column menu trigger and "Add column" are present (only the generic sweep covers them), and it does not open the column menu, so menu items are covered only by the global CSS minimum. Worth tightening when the spec is re-run after KB-027.
+
+## KB-048 · Jump between columns with the keyboard
+
+**Report 1 — 2026-12-17 — Passed**
+
+- **Commits tested:** `e43d268` (with record commit `6eb405c`; both in `develop` history, working tree clean before testing). PostgreSQL available. Tester test commits: none.
+
+| Check | Command or method | Result |
+| --- | --- | --- |
+| Build | `pnpm build` | ✔ |
+| Lint | `pnpm lint` | ✔ |
+| Types | `pnpm typecheck` | ✔ |
+| Unit and API | `pnpm test` (shared 215, web 374, api 544, root 18, all green) | ✔ |
+| E2E | `pnpm test:e2e` (67 passed, no failures) | ✔ |
+| Database | No schema change | n/a |
+
+**Acceptance criteria:**
+- [x] "Jump to column" `nav` with accessible name, one link per column named "Name, N cards", first in the board section, off-screen until a link has focus (`.jump-nav:focus-within`); activation focuses the first tile or the heading (`tabIndex=-1`) and calls `scrollIntoView` on the column: read in `BoardView.tsx`, component test, and E2E (last link then Enter focuses the first tile of the last column).
+- [x] ArrowLeft/ArrowRight on a tile go to the same index in the neighbouring column, clamped, heading when empty, nothing at the edges, with the `heldRef` guard while a card is held: read in `CardList.tsx` and `column-jump.ts`; the E2E on the 600-card board goes from the 60th tile (BIG-300) to BIG-420 and back; the picked-up step shows ArrowRight moves the card ("moved to Review, position N of 121") and Escape cancels.
+- [x] ArrowUp/ArrowDown/Home/End unchanged: the original code is only moved into the same branch; existing E2E (arrow navigation from KB-028) still passes.
+- [x] Keys explained: visually hidden text linked with `aria-describedby` on every tile link; `docs/accessibility-audit.md` D9 note updated and the O3 row marked closed with KB-048.
+- [x] 600-card board with no extra tile re-renders: callbacks are stable through refs; the KB-028 render-counter test passes in `pnpm test`.
+- [x] Common criteria G1 (all checks green), U3, U4, U9, U10 (axe serious/critical on the board is empty; the KB-047 target-size spec passes with the new links).
+
+**Required tests:** unit present (pure rule: same index, clamped, empty, edges, negative; label pluralisation); component tests (links, sideways focus); E2E present with the keyboard path, the picked-up card case and axe. API n/a.
+
+**Failures:** none.
+
+**Observations (not failures):**
+1. The E2E focuses the last jump link with `.focus()` rather than Tab from the page start, so the "right after the board heading" order is verified by reading the code only.
+2. The "empty column goes to the heading" rule is covered by the unit and component tests, not by the E2E.
