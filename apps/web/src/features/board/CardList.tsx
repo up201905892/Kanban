@@ -285,7 +285,17 @@ export function ColumnCards({
   // A focused tile stays rendered while it is scrolled out of view, so focus is not lost.
   const [pinnedId, setPinnedId] = useState<string | null>(null);
   const keep = useMemo(
-    () => [heldId, pinnedId].map((id) => (id ? ids.indexOf(id) : -1)).filter((i) => i >= 0),
+    () =>
+      [
+        heldId,
+        pinnedId,
+        // While a card is held its column's first and last cards stay rendered: Home and End
+        // (KB-049) need their drop targets.
+        heldId ? ids[0] : null,
+        heldId ? ids[ids.length - 1] : null,
+      ]
+        .map((id) => (id ? ids.indexOf(id) : -1))
+        .filter((i, at, all) => i >= 0 && all.indexOf(i) === at),
     [heldId, pinnedId, ids],
   );
 

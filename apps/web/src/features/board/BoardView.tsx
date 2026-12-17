@@ -33,6 +33,7 @@ import {
   type DragEndEvent,
   type DragOverEvent,
   type DragStartEvent,
+  type KeyboardCoordinateGetter,
 } from '@dnd-kit/core';
 import { arrayMove, sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import { AddCard, addCardButtonId } from '../cards/AddCard';
@@ -47,6 +48,7 @@ import { PresenceContext } from '../presence/PresenceContext';
 import { PresenceList } from '../presence/PresenceList';
 import { CARD_KEYS_HELP_ID, CardOverlay, ColumnCards, cardHandleId, cardTileId } from './CardList';
 import { jumpLinkLabel, targetIndexInColumn } from './column-jump';
+import { edgeTarget, isEdgeKey } from './edge-move';
 import { ColumnMenu, type ColumnMenuItem } from './ColumnMenu';
 import { useBoard, useCreateColumn, useDeleteColumn, useUpdateColumn } from './api';
 import { cardsOf, isOwnSpot, layoutOf, neighboursAt, sortColumns } from './ordering';
@@ -63,7 +65,8 @@ function containerOf(layout: Record<string, string[]>, id: string): string | und
 
 const DRAG_INSTRUCTIONS =
   'To pick up a card, press Space or Enter on its move handle, or Space on the card. While moving, ' +
-  'use the arrow keys to change column or position, Space or Enter to drop, and Escape to cancel.';
+  'use the arrow keys to change column or position, Home or End to move it to the top or bottom ' +
+  'of the column, Space or Enter to drop, and Escape to cancel.';
 
 // Announcements go through the app announcer (one live region for everything), not dnd-kit's own.
 const SILENT_ANNOUNCEMENTS = {
@@ -74,7 +77,6 @@ const SILENT_ANNOUNCEMENTS = {
 };
 
 const POINTER_SENSOR_OPTIONS = { activationConstraint: { distance: 5 } };
-const KEYBOARD_SENSOR_OPTIONS = { coordinateGetter: sortableKeyboardCoordinates };
 
 const triggerIdOf = (columnId: string) => `column-menu-${columnId}`;
 const columnTitleId = (columnId: string) => `column-title-${columnId}`;
@@ -333,9 +335,29 @@ export function BoardView({
   const moveCard = useMoveCard(project.id);
   // The options are module constants so the sensors (and the listeners dnd-kit derives from them)
   // keep their identity between renders: tiles are memoized on them.
+  // Home and End while a card is held (KB-049): the latest handler is read through a ref so the
+  // sensor options below keep their identity.
+  const edgeKeyRef = useRef<(key: 'Home' | 'End', overId: string | null) => string | null>(
+    () => null,
+  );
+  const keyboardOptions = useMemo(
+    () => ({
+      coordinateGetter: ((event, args) => {
+        if (!isEdgeKey(event.key)) return sortableKeyboardCoordinates(event, args);
+        const { droppableRects, collisionRect, over } = args.context;
+        const targetId = edgeKeyRef.current(event.key, over ? String(over.id) : null);
+        const rect = targetId ? droppableRects.get(targetId) : undefined;
+        if (!rect) return args.currentCoordinates;
+        // The held card takes the spot of the first card (its top) or of the last one (its bottom).
+        const height = collisionRect?.height ?? rect.height;
+        return { x: rect.left, y: event.key === 'Home' ? rect.top : rect.bottom - height };
+      }) satisfies KeyboardCoordinateGetter,
+    }),
+    [],
+  );
   const sensors = useSensors(
     useSensor(PointerSensor, POINTER_SENSOR_OPTIONS),
-    useSensor(KeyboardSensor, KEYBOARD_SENSOR_OPTIONS),
+    useSensor(KeyboardSensor, keyboardOptions),
   );
   // While a card is being dragged: the ids of every column in the order the drag currently shows,
   // the card being held and where it started (for Escape and for "nothing changed").
@@ -623,9 +645,27 @@ export function BoardView({
     setHeldId(id);
     announce(
       `Picked up ${label(card)}. ${where(columnId, ids, ids.indexOf(id))}. ` +
-        'Use the arrow keys to move it, Space to drop it, Escape to cancel.',
+        'Use the arrow keys to move it, Home or End to move it to the top or bottom, ' +
+        'Space to drop it, Escape to cancel.',
     );
   }
+
+  // Home/End: the card to go over (null when there is none), announcing when nothing will move.
+  edgeKeyRef.current = (key, overId) => {
+    const id = heldId;
+    const card = id ? cardById(id) : undefined;
+    const column = layout && id ? containerOf(layout, id) : undefined;
+    if (!id || !card || !layout || !column) return null;
+    const ids = layout[column] ?? [];
+    const target = edgeTarget(ids, id, leftOwnSpot.current ? overId : null, key);
+    if (!target) return null;
+    if (target.atEdge) {
+      const index = key === 'Home' ? 0 : ids.length - 1;
+      const edge = key === 'Home' ? 'first' : 'last';
+      announce(`${label(card)} is already ${edge}: ${where(column, ids, index)}`);
+    }
+    return target.targetId;
+  };
 
   function onDragOver({ active, over }: DragOverEvent) {
     if (!layout || !over) return;
@@ -826,7 +866,8 @@ export function BoardView({
         )}
         <span id={CARD_KEYS_HELP_ID} className="sr-only">
           Arrow up and down move between cards, arrow left and right move to the neighbouring
-          column, Home and End go to the first and last card.
+          column, Home and End go to the first and last card. While a card is picked up, Home and
+          End move it to the top or bottom of its column.
         </span>
         <div className="board-header">
           <ConnectionStatus />
