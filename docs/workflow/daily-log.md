@@ -16,6 +16,21 @@ Template:
 - **Next step:** …
 -->
 
+## 2026-12-17
+
+- **Decisions for João:**
+  - **KB-031 is still `Passed` but not closed (unchanged since 2026-12-15):** remove `"Bash(railway *)"` from `.claude/settings.json` line 34, or add `Unblock | KB-031 | accept the exception` to `approvals.md`. KB-032 waits on it.
+  - **Render deploy:** which commit did Render deploy? Deploy a commit with e5e7b40 or later and remove the Docker Command override. The `P1001` from your machine (check `kanban-db` inbound IP rules and add `sslmode=require`) blocks the KB-045 backup drill.
+  - **Optional:** add `Change | KB-027 | tighten the target-size re-run (column menu items, Add column)` if you want the KB-047 follow-up folded into KB-027.
+  - **Yours, not agent work:** KB-044 (NVDA spot check) and KB-045 (production image and backup drill).
+  - **Not checked:** whether `@up201905892/ui` is on npm (the sandbox refused `npm view`). KB-027 stays paused until it is.
+- **Done:** KB-048, KB-049
+- **Tested:** KB-048 (Passed), KB-049 (Passed; the tester added an E2E for Home/End after moving to another column)
+- **Developed:** KB-048 (jump to column links and Left/Right arrows between columns), KB-049 (Home/End on a picked-up card moves it to the top or bottom of its column)
+- **Proposals awaiting approval:** none (the planner found nothing worth proposing; the MVP backlog is exhausted)
+- **Rule violations found:** none. The finisher's git commands were refused in the sandbox, so the orchestrator made the KB-049 close commit (`4b22022`) with the files the finisher had edited.
+- **Next step:** nothing left for agents until you decide on KB-031, KB-027 can be developed, or you report KB-044/KB-045. Board phase is complete.
+
 ## 2026-12-16 (second run, supersedes the entry below)
 
 - **Decisions for João:**
