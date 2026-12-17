@@ -86,7 +86,7 @@ Result of the audit of the pattern chosen in D9:
 - Enter on a tile (a link) opens the card dialog. Verified by `e2e/accessibility.spec.ts` (keyboard path) and `e2e/cards.spec.ts`.
 - Space on the tile, or Space or Enter on the move handle ("Move card KB-n"), picks the card up; arrow keys move it between positions and columns with a polite announcement for every step; Space drops it; Escape cancels and announces where the card returned. Verified by `e2e/move-cards.spec.ts` and the keyboard path in `e2e/accessibility.spec.ts`.
 - "Move to..." in the card dialog (column and position selects plus a "Move card" button) is the single-pointer alternative to dragging, so SC 2.5.7 Dragging Movements is met without any drag. Verified by `e2e/move-cards.spec.ts`.
-- Two Tab stops per tile (link and move handle) are intentional (decision D9). Not a failure: each stop has a distinct name and purpose. Tab order across a large board is long; this is recorded as an open item (O3), not an A/AA failure, because the skip link and the "Move to..." route exist.
+- Two Tab stops per tile (link and move handle) are intentional (decision D9). Not a failure: each stop has a distinct name and purpose. Tab order across a large board is long; this was recorded as an open item (O3), not an A/AA failure, and is closed by KB-048: a "Jump to column" navigation (one link per column with its card count, visible when focused) focuses a column's first tile or heading, and ArrowLeft/ArrowRight on a focused tile move focus to the tile at the same index in the previous or next column (the last tile of a shorter column, the heading of an empty one; nothing at the first or last column). While a card is picked up the arrows keep their drag meaning. The keys are explained in a visually hidden text linked to every tile with `aria-describedby`. Verified by `e2e/column-jump.spec.ts` (600-card board).
 
 ### Card dialog
 
@@ -137,7 +137,7 @@ No other serious or critical axe violation was found on any route, logged in or 
 | --- | --- | --- | --- |
 | O1 | High for the release sign-off, none for the code | NVDA + Chrome spot check of drag-and-drop and live announcements. Not performed: it needs a real screen reader and is outside the automated criteria of KB-030 | **KB-044** (João): runs the 10-minute script below and records the result in this file |
 | O2 | Low | Target sizes (SC 2.5.8) were reviewed in the stylesheet but not measured in a browser | **KB-047**: automated Playwright bounding-box check. **Closed by KB-047** (2026-12-16): measured, two failures fixed with CSS, spec kept as a regression test |
-| O3 | Low | Large boards have two Tab stops per tile; a keyboard-only user must Tab through every tile to reach later columns | **KB-048**: jump between columns with the keyboard |
+| O3 | Low | Large boards have two Tab stops per tile; a keyboard-only user must Tab through every tile to reach later columns | **KB-048**: jump between columns with the keyboard. **Closed by KB-048** (2026-12-17): "Jump to column" links and ArrowLeft/ArrowRight between columns |
 | O4 | Low | Anything inside `@up201905892/ui` once KB-027 lands must be re-audited | **KB-027**: re-run `e2e/accessibility.spec.ts` as part of the adoption |
 
 ### NVDA spot-check script (for O1, handled by KB-044)

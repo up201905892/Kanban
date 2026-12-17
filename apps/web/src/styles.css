@@ -60,6 +60,36 @@ main,
   top: 0.5rem;
 }
 
+/* "Jump to column" (KB-048): off-screen until a link inside has focus, like the skip link. */
+.jump-nav {
+  position: absolute;
+  left: 0.5rem;
+  top: -10rem;
+  z-index: 10;
+  background: #fff;
+  padding: 0.5rem;
+  max-width: calc(100% - 1rem);
+}
+
+.jump-nav:focus-within {
+  top: 0.5rem;
+}
+
+.jump-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jump-nav a {
+  display: inline-block;
+  min-height: 1.5rem;
+  padding: 0.25rem 0.5rem;
+}
+
 .field {
   display: flex;
   flex-direction: column;

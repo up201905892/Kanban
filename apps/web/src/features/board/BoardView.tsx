@@ -45,7 +45,8 @@ import { ConnectionStatus } from '../connection/ConnectionStatus';
 import { isOffline, replayFailureMessage } from '../connection/messages';
 import { PresenceContext } from '../presence/PresenceContext';
 import { PresenceList } from '../presence/PresenceList';
-import { CardOverlay, ColumnCards, cardHandleId, cardTileId } from './CardList';
+import { CARD_KEYS_HELP_ID, CardOverlay, ColumnCards, cardHandleId, cardTileId } from './CardList';
+import { jumpLinkLabel, targetIndexInColumn } from './column-jump';
 import { ColumnMenu, type ColumnMenuItem } from './ColumnMenu';
 import { useBoard, useCreateColumn, useDeleteColumn, useUpdateColumn } from './api';
 import { cardsOf, isOwnSpot, layoutOf, neighboursAt, sortColumns } from './ordering';
@@ -370,6 +371,39 @@ export function BoardView({
     for (const reveal of reveals.current.values()) if (reveal(cardId)) break;
     requestAnimationFrame(() => focusById(id, attempts - 1));
   }
+
+  // Latest focus helper, columns and card ids, read by the stable sideways-navigation callbacks
+  // below (a new callback identity would re-render every tile).
+  const focusByIdRef = useRef(focusById);
+  focusByIdRef.current = focusById;
+  const jumpData = useRef<{ columns: Column[]; idsOf: (columnId: string) => string[] }>({
+    columns: [],
+    idsOf: () => [],
+  });
+
+  /** Moves focus to a column: its tile at `index` (clamped), or its heading when it is empty. */
+  const focusColumn = useCallback((columnId: string, index: number) => {
+    const ids = jumpData.current.idsOf(columnId);
+    const target = targetIndexInColumn(index, ids.length);
+    const id = target === 'heading' ? undefined : ids[target];
+    if (id) focusByIdRef.current(cardTileId(id));
+    else document.getElementById(columnTitleId(columnId))?.focus();
+    // Bring the column into view in the horizontal board container.
+    document
+      .getElementById(columnTitleId(columnId))
+      ?.closest('.board-column')
+      ?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  }, []);
+
+  /** ArrowLeft/ArrowRight on a tile: the tile at the same index in the neighbouring column. */
+  const stepColumn = useCallback(
+    (columnId: string, index: number, direction: -1 | 1) => {
+      const list = jumpData.current.columns;
+      const next = list[list.findIndex((c) => c.id === columnId) + direction];
+      if (next) focusColumn(next.id, index);
+    },
+    [focusColumn],
+  );
 
   // Keyed DOM nodes that move can lose focus; put it back where the user was.
   useLayoutEffect(() => {
@@ -737,6 +771,10 @@ export function BoardView({
   }
 
   const heldCard = heldId ? cardById(heldId) : undefined;
+  jumpData.current = {
+    columns,
+    idsOf: (columnId) => cardsOf(data, columnId).map((c) => c.id),
+  };
 
   const menuItems = (column: Column, index: number): ColumnMenuItem[] => [
     { label: 'Rename', onSelect: () => setEditingId(column.id) },
@@ -767,6 +805,29 @@ export function BoardView({
   return (
     <PresenceContext.Provider value={presence}>
       <section aria-label="Board">
+        {columns.length > 0 && (
+          <nav className="jump-nav" aria-label="Jump to column">
+            <ul>
+              {columns.map((column) => (
+                <li key={column.id}>
+                  <a
+                    href={`#${columnTitleId(column.id)}`}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      focusColumn(column.id, 0);
+                    }}
+                  >
+                    {jumpLinkLabel(column.name, cardsOf(data, column.id).length)}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+        <span id={CARD_KEYS_HELP_ID} className="sr-only">
+          Arrow up and down move between cards, arrow left and right move to the neighbouring
+          column, Home and End go to the first and last card.
+        </span>
         <div className="board-header">
           <ConnectionStatus />
           <PresenceList people={presence.people} />
@@ -843,6 +904,7 @@ export function BoardView({
                       labels={board.data.labels}
                       heldId={heldId}
                       registerReveal={registerReveal}
+                      onStepColumn={stepColumn}
                     />
                     {canEditCards && (
                       <AddCard
