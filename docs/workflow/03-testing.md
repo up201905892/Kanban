@@ -1747,3 +1747,34 @@ Neither has an exception in the criteria (only the local `docker run` step does)
 **Observations (not failures):**
 1. The E2E focuses the last jump link with `.focus()` rather than Tab from the page start, so the "right after the board heading" order is verified by reading the code only.
 2. The "empty column goes to the heading" rule is covered by the unit and component tests, not by the E2E.
+
+## KB-049 · Move a picked-up card to the top or bottom of its column
+
+**Report 1 — 2026-12-17 — Passed**
+
+- **Commits tested:** `eefdf14` (with record commit `9695cde`; both in `develop` history, working tree clean before testing). PostgreSQL available. Tester test commit: `09d92b0` (`e2e/move-to-edge-other-column.spec.ts`).
+
+| Check | Command or method | Result |
+| --- | --- | --- |
+| Build | `pnpm build` | ✔ |
+| Lint | `pnpm lint` | ✔ |
+| Types | `pnpm typecheck` | ✔ |
+| Unit and API | `pnpm test` (shared 215, web 379, api 544, root 18, all green) | ✔ |
+| E2E | `pnpm test:e2e` (69 passed, including the developer spec and the tester spec) | ✔ |
+| Database | No schema change | n/a |
+
+**Acceptance criteria:**
+- [x] Home/End while held move the card to the first/last position of the column it is over, announced politely ("position 1 of 120"), Space drops, Escape cancels: read in `BoardView.tsx` (custom coordinate getter, other keys delegated to `sortableKeyboardCoordinates`, first and last tiles kept rendered in `CardList.tsx`); developer E2E on the 600-card board (BIG-300 Home, drop, reload, End, Escape after Home).
+- [x] Drop uses the normal move API with neighbours before the first or after the last card: the E2E waits for `POST /api/cards/:id/move`, reload shows the persisted order; a second browser sees BIG-300 first. No new ordering logic in the diff.
+- [x] Already first/last: E2E presses Home twice and sees "is already first: In progress, position 1 of 120"; unit tests cover the edge case.
+- [x] Pick-up announcement, drag instructions and board help text mention Home and End: read in diff; E2E asserts the pick-up text matches /Home or End/.
+- [x] Home/End on a non-held tile keep moving focus: E2E (End focuses last tile, BIG-300) and the existing KB-028 test in `board-virtualized.test.tsx`.
+- [x] Common criteria G1 (all checks green), U3 (keyboard only), U5 (announcements), R6 (second browser sees the move).
+- [x] Gap requested by the task (Home/End after ArrowRight to another column): added tester E2E. BIG-300 picked up, ArrowRight to Review (position N of 121), Home gives position 1 of 121, End gives 121 of 121, Home again, drop, reload: first in Review. Passes, so the getter uses the card's current column.
+
+**Required tests:** unit (`edgeTarget`: first, last, at the edge, empty column, 5 cases) present and meaningful; E2E present with keyboard only; API n/a.
+
+**Failures:** none.
+
+**Observations (not failures):**
+1. The "empty target column" Home/End case (no card to go over: nothing happens) is covered only by the unit test, not by an E2E.
