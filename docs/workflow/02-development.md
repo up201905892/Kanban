@@ -1028,3 +1028,24 @@ Entry template:
 - **New dependencies (G9):** none
 - **Notes for the tester:** the spec is expected to be re-run after KB-027 (library components). Menus (column menu) are only measured if open or visible on load; no popup is opened by the spec.
 - **Blocker:** none
+
+### KB-048 · Jump between columns with the keyboard
+
+**Iteration 1 — 2026-12-17**
+
+- **Status at the end:** Ready for test
+- **What was done:**
+  - "Jump to column" `nav` at the start of the board section: one link per column named "Name, N cards"; activating it focuses the column's first tile, or its heading when empty, and scrolls the column into view. It is off-screen until a link has focus (same pattern as the skip link).
+  - ArrowLeft/ArrowRight on a focused tile move focus to the same index in the previous or next column (clamped to the last tile, heading when empty, nothing at the edges). Virtualized targets are revealed through the existing `registerReveal` path. While a card is held the keys keep their drag meaning (the existing `heldRef` guard).
+  - The keys are explained in a visually hidden text linked to every tile link with `aria-describedby`.
+  - Callbacks are stable (they read the latest data through refs), so no tile re-renders extra; the KB-028 render-counter test still passes.
+  - Pure rule `targetIndexInColumn` (and `jumpLinkLabel`) in `column-jump.ts`.
+  - `docs/accessibility-audit.md`: O3 closed with KB-048 and the D9 note updated.
+- **Changed files:** `apps/web/src/features/board/column-jump.ts`, `apps/web/src/features/board/column-jump.test.ts`, `apps/web/src/features/board/board-column-jump.test.tsx`, `apps/web/src/features/board/BoardView.tsx`, `apps/web/src/features/board/CardList.tsx`, `apps/web/src/styles.css`, `e2e/column-jump.spec.ts`, `docs/accessibility-audit.md`
+- **Migrations:** none
+- **Commit(s):** `e43d268`
+- **Tests written by the developer:** unit (pure function, 5), component (2, links and sideways focus), E2E (1, 600-card board: ArrowRight/ArrowLeft from the 60th tile, "Jump to column", picked-up card still moves with ArrowRight, axe).
+- **Local checks:** build ok · lint ok · typecheck ok · test ok (web 374, api 544, root 18) · test:e2e ok (67 passed).
+- **New dependencies (G9):** none
+- **Notes for the tester:** the E2E checks axe (serious/critical) and the keyboard path; the target-size spec (KB-047) still passes with the new links. Suggestion for the planner: none.
+- **Blocker:** none
