@@ -14,10 +14,12 @@ import {
   cardReference,
   type CardSummary,
   type Column,
+  type Label,
   type Member,
   type Project,
 } from '@kanban/shared';
 import { initialsOf, priorityDisplay } from '../cards/fields';
+import { CardLabels } from '../labels/LabelChip';
 import { usePresence } from '../presence/PresenceContext';
 import { editingLabel, othersEditing } from '../presence/view-model';
 
@@ -45,6 +47,7 @@ interface CardItemProps {
   /** False for viewers: the handle is disabled and the card cannot be picked up. */
   canDrag: boolean;
   members: Member[];
+  labels: Label[];
   /** Arrow/Home/End on the tile link: move focus to another card of the same column. */
   onNavigate: (cardId: string, key: string) => void;
 }
@@ -94,7 +97,10 @@ function CardEditing({ cardId }: { cardId: string }) {
   );
 }
 
-const NAVIGATION_KEYS = new Set(['ArrowDown', 'ArrowUp', 'Home', 'End']);
+const NAVIGATION_KEYS = new Set(['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Home', 'End']);
+
+/** Id of the visually hidden text that explains the keys; every tile link points to it. */
+export const CARD_KEYS_HELP_ID = 'card-keys-help';
 
 /**
  * One card: a link to its detail dialog (Tab reaches it, Enter opens it) and a drag handle. The
@@ -106,7 +112,7 @@ const NAVIGATION_KEYS = new Set(['ArrowDown', 'ArrowUp', 'Home', 'End']);
  * lives in the memoized `CardBody`, so applying one board event re-renders only the bodies whose
  * card changed.
  */
-function CardItem({ project, card, canDrag, members, onNavigate }: CardItemProps) {
+function CardItem({ project, card, canDrag, members, labels, onNavigate }: CardItemProps) {
   // Number 0 is an optimistic card the server has not numbered yet: shown, but neither openable
   // nor movable.
   const pending = card.number === 0;
@@ -140,6 +146,7 @@ function CardItem({ project, card, canDrag, members, onNavigate }: CardItemProps
         card={card}
         canDrag={canDrag}
         members={members}
+        labels={labels}
         onNavigate={onNavigate}
         attributes={attributes}
         listeners={listeners}
@@ -155,6 +162,7 @@ interface CardBodyProps {
   card: CardSummary;
   canDrag: boolean;
   members: Member[];
+  labels: Label[];
   onNavigate: (cardId: string, key: string) => void;
   attributes: SortableBindings['attributes'];
   listeners: SortableBindings['listeners'];
@@ -166,6 +174,7 @@ const CardBody = memo(function CardBody({
   card,
   canDrag,
   members,
+  labels,
   onNavigate,
   attributes,
   listeners,
@@ -189,11 +198,13 @@ const CardBody = memo(function CardBody({
         id={cardTileId(card.id)}
         className="card-tile"
         to={`/projects/${project.id}/cards/${card.number}`}
+        aria-describedby={CARD_KEYS_HELP_ID}
         onKeyDown={onKeyDownOnLink}
       >
         <span className="card-ref">{reference}</span>{' '}
         <span className="card-title">{card.title}</span>
         <CardMeta card={card} members={members} />
+        <CardLabels labelIds={card.labelIds} labels={labels} />
         <CardEditing cardId={card.id} />
       </Link>
       {canDrag ? (
@@ -227,6 +238,8 @@ export interface ColumnCardsProps {
   cards: CardSummary[];
   canDrag: boolean;
   members: Member[];
+  /** Every label of the project; a tile shows the ones its card carries. */
+  labels: Label[];
   /** The card being dragged, if any: it stays rendered even when it scrolls out of view. */
   heldId?: string | null;
   /**
@@ -234,6 +247,8 @@ export interface ColumnCardsProps {
    * function that removes the registration.
    */
   registerReveal?: (columnId: string, reveal: (cardId: string) => boolean) => () => void;
+  /** ArrowLeft/ArrowRight on a tile: the board moves focus to the neighbouring column (KB-048). */
+  onStepColumn?: (columnId: string, index: number, direction: -1 | 1) => void;
 }
 
 /**
@@ -247,8 +262,10 @@ export function ColumnCards({
   cards,
   canDrag,
   members,
+  labels,
   heldId = null,
   registerReveal,
+  onStepColumn,
 }: ColumnCardsProps) {
   const { setNodeRef } = useDroppable({ id: column.id });
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -268,7 +285,17 @@ export function ColumnCards({
   // A focused tile stays rendered while it is scrolled out of view, so focus is not lost.
   const [pinnedId, setPinnedId] = useState<string | null>(null);
   const keep = useMemo(
-    () => [heldId, pinnedId].map((id) => (id ? ids.indexOf(id) : -1)).filter((i) => i >= 0),
+    () =>
+      [
+        heldId,
+        pinnedId,
+        // While a card is held its column's first and last cards stay rendered: Home and End
+        // (KB-049) need their drop targets.
+        heldId ? ids[0] : null,
+        heldId ? ids[ids.length - 1] : null,
+      ]
+        .map((id) => (id ? ids.indexOf(id) : -1))
+        .filter((i, at, all) => i >= 0 && all.indexOf(i) === at),
     [heldId, pinnedId, ids],
   );
 
@@ -299,6 +326,8 @@ export function ColumnCards({
   idsRef.current = ids;
   const heldRef = useRef(heldId);
   heldRef.current = heldId;
+  const stepColumnRef = useRef(onStepColumn);
+  stepColumnRef.current = onStepColumn;
   const virtualizerRef = useRef(virtualizer);
   virtualizerRef.current = virtualizer;
 
@@ -312,31 +341,38 @@ export function ColumnCards({
     });
   }, [column.id, registerReveal]);
 
-  const onNavigate = useCallback((cardId: string, key: string) => {
-    // While a card is being dragged the arrow keys belong to the drag.
-    if (heldRef.current) return;
-    const list = idsRef.current;
-    const from = list.indexOf(cardId);
-    const to =
-      key === 'ArrowDown'
-        ? Math.min(from + 1, list.length - 1)
-        : key === 'ArrowUp'
-          ? Math.max(from - 1, 0)
-          : key === 'Home'
-            ? 0
-            : list.length - 1;
-    const target = list[to];
-    if (target === undefined || to === from) return;
-    virtualizerRef.current.scrollToIndex(to, { align: 'auto' });
-    // The target may only be rendered after the scroll; wait for it (a few frames at most).
-    let attempts = 10;
-    const focusWhenRendered = () => {
-      const element = document.getElementById(cardTileId(target));
-      if (element) element.focus();
-      else if (attempts-- > 0) requestAnimationFrame(focusWhenRendered);
-    };
-    focusWhenRendered();
-  }, []);
+  const onNavigate = useCallback(
+    (cardId: string, key: string) => {
+      // While a card is being dragged the arrow keys belong to the drag.
+      if (heldRef.current) return;
+      const list = idsRef.current;
+      const from = list.indexOf(cardId);
+      if (key === 'ArrowLeft' || key === 'ArrowRight') {
+        stepColumnRef.current?.(column.id, from, key === 'ArrowLeft' ? -1 : 1);
+        return;
+      }
+      const to =
+        key === 'ArrowDown'
+          ? Math.min(from + 1, list.length - 1)
+          : key === 'ArrowUp'
+            ? Math.max(from - 1, 0)
+            : key === 'Home'
+              ? 0
+              : list.length - 1;
+      const target = list[to];
+      if (target === undefined || to === from) return;
+      virtualizerRef.current.scrollToIndex(to, { align: 'auto' });
+      // The target may only be rendered after the scroll; wait for it (a few frames at most).
+      let attempts = 10;
+      const focusWhenRendered = () => {
+        const element = document.getElementById(cardTileId(target));
+        if (element) element.focus();
+        else if (attempts-- > 0) requestAnimationFrame(focusWhenRendered);
+      };
+      focusWhenRendered();
+    },
+    [column.id],
+  );
 
   return (
     <SortableContext items={ids} strategy={verticalListSortingStrategy}>
@@ -367,6 +403,7 @@ export function ColumnCards({
                   card={card}
                   canDrag={canDrag}
                   members={members}
+                  labels={labels}
                   onNavigate={onNavigate}
                 />
               </li>

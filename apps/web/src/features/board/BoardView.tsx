@@ -33,6 +33,7 @@ import {
   type DragEndEvent,
   type DragOverEvent,
   type DragStartEvent,
+  type KeyboardCoordinateGetter,
 } from '@dnd-kit/core';
 import { arrayMove, sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import { AddCard, addCardButtonId } from '../cards/AddCard';
@@ -45,11 +46,16 @@ import { ConnectionStatus } from '../connection/ConnectionStatus';
 import { isOffline, replayFailureMessage } from '../connection/messages';
 import { PresenceContext } from '../presence/PresenceContext';
 import { PresenceList } from '../presence/PresenceList';
-import { CardOverlay, ColumnCards, cardHandleId, cardTileId } from './CardList';
+import { CARD_KEYS_HELP_ID, CardOverlay, ColumnCards, cardHandleId, cardTileId } from './CardList';
+import { jumpLinkLabel, targetIndexInColumn } from './column-jump';
+import { edgeTarget, isEdgeKey } from './edge-move';
 import { ColumnMenu, type ColumnMenuItem } from './ColumnMenu';
 import { useBoard, useCreateColumn, useDeleteColumn, useUpdateColumn } from './api';
 import { cardsOf, isOwnSpot, layoutOf, neighboursAt, sortColumns } from './ordering';
 import { useBoardEvents } from './useBoardEvents';
+import { tombstonesOf } from './tombstones';
+import { isApiError } from '../../lib/api';
+import { useQueryClient } from '@tanstack/react-query';
 
 /** Which column of a drag layout holds `id` (a card id) or is `id` (a column id). */
 function containerOf(layout: Record<string, string[]>, id: string): string | undefined {
@@ -59,7 +65,8 @@ function containerOf(layout: Record<string, string[]>, id: string): string | und
 
 const DRAG_INSTRUCTIONS =
   'To pick up a card, press Space or Enter on its move handle, or Space on the card. While moving, ' +
-  'use the arrow keys to change column or position, Space or Enter to drop, and Escape to cancel.';
+  'use the arrow keys to change column or position, Home or End to move it to the top or bottom ' +
+  'of the column, Space or Enter to drop, and Escape to cancel.';
 
 // Announcements go through the app announcer (one live region for everything), not dnd-kit's own.
 const SILENT_ANNOUNCEMENTS = {
@@ -70,9 +77,9 @@ const SILENT_ANNOUNCEMENTS = {
 };
 
 const POINTER_SENSOR_OPTIONS = { activationConstraint: { distance: 5 } };
-const KEYBOARD_SENSOR_OPTIONS = { coordinateGetter: sortableKeyboardCoordinates };
 
 const triggerIdOf = (columnId: string) => `column-menu-${columnId}`;
+const columnTitleId = (columnId: string) => `column-title-${columnId}`;
 const ADD_BUTTON_ID = 'add-column-button';
 
 const validate = (name: string): string | undefined => {
@@ -100,7 +107,7 @@ function ColumnTitle({
 }: ColumnTitleProps) {
   if (editing) return <ColumnNameEditor column={column} onCancel={onCancel} onSave={onSave} />;
   return (
-    <h2 className="column-title">
+    <h2 className="column-title" id={columnTitleId(column.id)} tabIndex={-1}>
       {canManage ? (
         <button type="button" onClick={onStartEdit} title="Rename column">
           {column.name}
@@ -315,6 +322,7 @@ export function BoardView({
   onCloseCard,
 }: BoardViewProps) {
   const announce = useAnnounce();
+  const tombstones = tombstonesOf(useQueryClient());
   const board = useBoard(project.id);
   // Names for the assignee initials and the card dialog; the board still works without them.
   const members = useMembers(project.workspaceId).data ?? NO_MEMBERS;
@@ -327,9 +335,29 @@ export function BoardView({
   const moveCard = useMoveCard(project.id);
   // The options are module constants so the sensors (and the listeners dnd-kit derives from them)
   // keep their identity between renders: tiles are memoized on them.
+  // Home and End while a card is held (KB-049): the latest handler is read through a ref so the
+  // sensor options below keep their identity.
+  const edgeKeyRef = useRef<(key: 'Home' | 'End', overId: string | null) => string | null>(
+    () => null,
+  );
+  const keyboardOptions = useMemo(
+    () => ({
+      coordinateGetter: ((event, args) => {
+        if (!isEdgeKey(event.key)) return sortableKeyboardCoordinates(event, args);
+        const { droppableRects, collisionRect, over } = args.context;
+        const targetId = edgeKeyRef.current(event.key, over ? String(over.id) : null);
+        const rect = targetId ? droppableRects.get(targetId) : undefined;
+        if (!rect) return args.currentCoordinates;
+        // The held card takes the spot of the first card (its top) or of the last one (its bottom).
+        const height = collisionRect?.height ?? rect.height;
+        return { x: rect.left, y: event.key === 'Home' ? rect.top : rect.bottom - height };
+      }) satisfies KeyboardCoordinateGetter,
+    }),
+    [],
+  );
   const sensors = useSensors(
     useSensor(PointerSensor, POINTER_SENSOR_OPTIONS),
-    useSensor(KeyboardSensor, KEYBOARD_SENSOR_OPTIONS),
+    useSensor(KeyboardSensor, keyboardOptions),
   );
   // While a card is being dragged: the ids of every column in the order the drag currently shows,
   // the card being held and where it started (for Escape and for "nothing changed").
@@ -365,6 +393,39 @@ export function BoardView({
     for (const reveal of reveals.current.values()) if (reveal(cardId)) break;
     requestAnimationFrame(() => focusById(id, attempts - 1));
   }
+
+  // Latest focus helper, columns and card ids, read by the stable sideways-navigation callbacks
+  // below (a new callback identity would re-render every tile).
+  const focusByIdRef = useRef(focusById);
+  focusByIdRef.current = focusById;
+  const jumpData = useRef<{ columns: Column[]; idsOf: (columnId: string) => string[] }>({
+    columns: [],
+    idsOf: () => [],
+  });
+
+  /** Moves focus to a column: its tile at `index` (clamped), or its heading when it is empty. */
+  const focusColumn = useCallback((columnId: string, index: number) => {
+    const ids = jumpData.current.idsOf(columnId);
+    const target = targetIndexInColumn(index, ids.length);
+    const id = target === 'heading' ? undefined : ids[target];
+    if (id) focusByIdRef.current(cardTileId(id));
+    else document.getElementById(columnTitleId(columnId))?.focus();
+    // Bring the column into view in the horizontal board container.
+    document
+      .getElementById(columnTitleId(columnId))
+      ?.closest('.board-column')
+      ?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  }, []);
+
+  /** ArrowLeft/ArrowRight on a tile: the tile at the same index in the neighbouring column. */
+  const stepColumn = useCallback(
+    (columnId: string, index: number, direction: -1 | 1) => {
+      const list = jumpData.current.columns;
+      const next = list[list.findIndex((c) => c.id === columnId) + direction];
+      if (next) focusColumn(next.id, index);
+    },
+    [focusColumn],
+  );
 
   // Keyed DOM nodes that move can lose focus; put it back where the user was.
   useLayoutEffect(() => {
@@ -584,9 +645,27 @@ export function BoardView({
     setHeldId(id);
     announce(
       `Picked up ${label(card)}. ${where(columnId, ids, ids.indexOf(id))}. ` +
-        'Use the arrow keys to move it, Space to drop it, Escape to cancel.',
+        'Use the arrow keys to move it, Home or End to move it to the top or bottom, ' +
+        'Space to drop it, Escape to cancel.',
     );
   }
+
+  // Home/End: the card to go over (null when there is none), announcing when nothing will move.
+  edgeKeyRef.current = (key, overId) => {
+    const id = heldId;
+    const card = id ? cardById(id) : undefined;
+    const column = layout && id ? containerOf(layout, id) : undefined;
+    if (!id || !card || !layout || !column) return null;
+    const ids = layout[column] ?? [];
+    const target = edgeTarget(ids, id, leftOwnSpot.current ? overId : null, key);
+    if (!target) return null;
+    if (target.atEdge) {
+      const index = key === 'Home' ? 0 : ids.length - 1;
+      const edge = key === 'Home' ? 'first' : 'last';
+      announce(`${label(card)} is already ${edge}: ${where(column, ids, index)}`);
+    }
+    return target.targetId;
+  };
 
   function onDragOver({ active, over }: DragOverEvent) {
     if (!layout || !over) return;
@@ -692,6 +771,19 @@ export function BoardView({
       { id: card.id, columnId, ...neighboursAt(ids, index) },
       {
         onError: (error) => {
+          // The card was deleted by someone else (KB-046): its tile is already gone (KB-039), so
+          // say that instead of "It is back in ..." and move focus to a neighbour or the heading.
+          if (isApiError(error) && error.status === 404 && tombstones.cards.has(card.id)) {
+            announce(`Could not move ${label(card)}: it no longer exists.`, 'assertive');
+            onCloseCard();
+            const siblings = layoutOf(data)[start.columnId] ?? [];
+            const at = Math.max(siblings.indexOf(card.id), 0);
+            const next = [...siblings.slice(at + 1), ...siblings.slice(0, at).reverse()].find(
+              (id) => id !== card.id && !tombstones.cards.has(id),
+            );
+            focusAfterRender.current = next ? cardTileId(next) : columnTitleId(start.columnId);
+            return;
+          }
           announce(
             replayFailureMessage(error, {
               queuedOffline,
@@ -719,6 +811,10 @@ export function BoardView({
   }
 
   const heldCard = heldId ? cardById(heldId) : undefined;
+  jumpData.current = {
+    columns,
+    idsOf: (columnId) => cardsOf(data, columnId).map((c) => c.id),
+  };
 
   const menuItems = (column: Column, index: number): ColumnMenuItem[] => [
     { label: 'Rename', onSelect: () => setEditingId(column.id) },
@@ -749,6 +845,30 @@ export function BoardView({
   return (
     <PresenceContext.Provider value={presence}>
       <section aria-label="Board">
+        {columns.length > 0 && (
+          <nav className="jump-nav" aria-label="Jump to column">
+            <ul>
+              {columns.map((column) => (
+                <li key={column.id}>
+                  <a
+                    href={`#${columnTitleId(column.id)}`}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      focusColumn(column.id, 0);
+                    }}
+                  >
+                    {jumpLinkLabel(column.name, cardsOf(data, column.id).length)}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+        <span id={CARD_KEYS_HELP_ID} className="sr-only">
+          Arrow up and down move between cards, arrow left and right move to the neighbouring
+          column, Home and End go to the first and last card. While a card is picked up, Home and
+          End move it to the top or bottom of its column.
+        </span>
         <div className="board-header">
           <ConnectionStatus />
           <PresenceList people={presence.people} />
@@ -822,8 +942,10 @@ export function BoardView({
                       cards={cardsShown(column.id)}
                       canDrag={canEditCards}
                       members={members}
+                      labels={board.data.labels}
                       heldId={heldId}
                       registerReveal={registerReveal}
+                      onStepColumn={stepColumn}
                     />
                     {canEditCards && (
                       <AddCard
@@ -871,6 +993,7 @@ export function BoardView({
             canEdit={canEditCards}
             columns={columns}
             members={members}
+            labels={board.data.labels}
             onMove={moveTo}
             onClose={() => closeCard(board.data.cards.find((c) => c.number === openCardNumber))}
             onDelete={removeCard}
