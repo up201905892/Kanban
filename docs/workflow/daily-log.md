@@ -16,6 +16,20 @@ Template:
 - **Next step:** …
 -->
 
+## 2026-12-22
+
+- **Decisions for João:** unchanged since 2026-12-21; nothing new in `approvals.md` (last line is 2026-12-16).
+  - **KB-031 is still `Passed` but not closed:** remove `"Bash(railway *)"` from `.claude/settings.json` (line 34), or add `Unblock | KB-031 | accept the exception` to `approvals.md`. KB-032 waits on it.
+  - **Render deploy:** deploy a commit with e5e7b40 or later and remove the Docker Command override. The `P1001` from your machine blocks the KB-045 backup drill.
+  - **Yours, not agent work:** KB-044 and KB-045.
+  - **Not checked:** whether `@up201905892/ui` is on npm (`npm view` needs approval in the sandbox). KB-027 stays paused until it is.
+- **Done:** none
+- **Tested:** none (nothing was `Ready for test`)
+- **Developed:** none (no `Planned` task has its dependencies `Done`)
+- **Proposals awaiting approval:** none (the MVP backlog is exhausted; the planner was not run)
+- **Rule violations found:** none. The working tree was clean.
+- **Next step:** nothing for agents until you decide on KB-031 or `@up201905892/ui` is published.
+
 ## 2026-12-21
 
 - **Decisions for João:** unchanged since 2026-12-18; nothing new in `approvals.md` (last line is 2026-12-16).
