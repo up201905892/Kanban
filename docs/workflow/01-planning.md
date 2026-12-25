@@ -34,7 +34,7 @@ Statuses: `Proposed` → `Planned` → `In development` → `Ready for test` →
 | KB-024 | Card activity history | Reports and history | Medium | KB-013, KB-015 | Done |
 | KB-025 | Sprint burndown | Reports and history | Medium | KB-022 | Done |
 | KB-026 | Velocity of recent sprints | Reports and history | Low | KB-023 | Done |
-| KB-027 | Adopt `@up201905892/ui` and replace local components | Design system | Medium | KB-004, KB-030, external: `@up201905892/ui` published on npm | Planned |
+| KB-027 | Adopt `@up201905892/ui` and replace local components | Design system | Medium | KB-004, KB-030, external: `@up201905892/ui` 1.0.0 available on the DesignSystem GitHub Release v1.0.0 (met) | Proposed |
 | KB-028 | Performance with 500+ cards | Quality and delivery | Medium | KB-018 | Done |
 | KB-029 | End-to-end collaboration suite (two browsers) | Quality and delivery | Medium | KB-009, KB-021, KB-023, KB-034, KB-038, KB-039 | Done |
 | KB-030 | Accessibility audit and fixes | Quality and delivery | Medium | KB-020, KB-021, KB-024, KB-025 | Done |
@@ -185,6 +185,17 @@ The `cards.column_id` foreign key cascades (KB-012 development note and test rep
 - **How to answer:** `Answer | D11 | A`, or `Answer | D11 | B` (the planner then proposes the task for option B).
 - **Affects:** KB-024 (documentation line), KB-025 (burndown of past days), KB-011/KB-012 (record only, no rework under A).
 
+### D12 · Distribution of `@up201905892/ui` — **Decided** (João, 2026-12-25, in conversation)
+
+**Decision:** the Design System packages are not published on npm (npm publishing requires 2FA, which João declines). They are distributed as tarballs on a public GitHub Release of the DesignSystem repository, downloadable without authentication:
+- Release: https://github.com/up201905892/DesignSystem/releases/tag/v1.0.0
+- `@up201905892/ui` 1.0.0: https://github.com/up201905892/DesignSystem/releases/download/v1.0.0/up201905892-ui-1.0.0.tgz
+- `@up201905892/icons` 1.0.0: https://github.com/up201905892/DesignSystem/releases/download/v1.0.0/up201905892-icons-1.0.0.tgz
+
+Facts about the packages that shape KB-027: `ui` depends on `@up201905892/icons` `^1.0.0` (not resolvable from the npm registry, hence a pnpm override to the icons tarball) and on 12 `@radix-ui/*` packages from npm; `react`/`react-dom` are peers (`^18 || ^19`); `@up201905892/tokens` is bundled into `ui`'s `dist/styles.css` and is not needed at runtime; `ui` exports `.` (ESM + CJS with types) and `./styles.css`.
+Consequences: KB-027's external dependency is met (the release exists); upgrading means changing both tarball URLs; if the packages later reach npm, switching back is only replacing the URLs with a semver range. Affects KB-027.
+**Note for João:** `CLAUDE.md` (his file) still says the UI uses `@up201905892/ui` "once it is published on npm" and that a dedicated task installs it "once it is published". He may want to update that wording to "once it is available on the DesignSystem GitHub Release". Agents do not edit `CLAUDE.md`.
+
 ## Common criteria
 
 Tasks cite these codes in their acceptance criteria instead of repeating them. Each one must be verifiable with the code and a terminal.
@@ -269,6 +280,8 @@ Lines from `approvals.md` already handled by the planner (prevents applying the 
 | 2026-12-16 | Answer | KB-031 (image build on Render ok, app works, migrations via a Docker Command override after `P1001` from João's machine, backup drill not done; recorded in D4, KB-031 and KB-045; no status changes; deployed commit and override removal asked back to João) | 2026-12-16 |
 
 Note: the first row of the `approvals.md` table (`YYYY-MM-DD · Approve · KB-001 to KB-008`, in italics) is the usage example, not a decision; it is not applied. KB-001 to KB-004 and KB-010 were approved in the conversation on 2026-10-24.
+
+Note (2026-12-25): KB-027 was revised from a decision João gave in the conversation (not an `approvals.md` line, so there is no row above): distribute `@up201905892/ui` and `@up201905892/icons` as GitHub Release tarballs instead of npm (recorded as D12). The revision changes an approved specification, so KB-027 went back from `Planned` to `Proposed` (`Planned` → `Proposed` is not one of the listed detours; recorded here and in the task history so the rule check does not flag it). To resume it, João approves the revision in the conversation or adds `| 2026-12-25 | Approve | KB-027 | ... |` to `approvals.md`.
 
 Note (2026-11-26): KB-030 and KB-031 were `Failed` when João's `Change` lines arrived. A `Change` revises an approved specification, and a task only becomes `Planned` with a decision from João that names it, so both went back to `Proposed` (`Failed` → `Proposed` is not one of the listed detours; it is recorded here and in both histories so the rule check does not flag it). To resume them, João adds `Approve | KB-030, KB-031` to `approvals.md`; they then become `Planned`, the developer applies the remaining changes of the revised specification and hands them over as `Ready for test`, and the tester retests them on the revised criteria.
 
@@ -1261,31 +1274,45 @@ Task template (copy for each new task):
 
 - **MVP phase:** Design system
 - **Priority:** Medium
-- **Depends on:** KB-004, KB-030; **external dependency:** `@up201905892/ui` published on npm (Design System project). This task stays `Proposed` until the package is published. *(Superseded 2026-12-14: João approved the task ahead of the publication; it is `Planned`, but the developer only starts it when KB-030 is `Done` **and** `npm view @up201905892/ui version` returns a published version. Until then the external dependency counts as not satisfied, like an unfinished task dependency.)*
+- **Depends on:** KB-004, KB-030 (both Done); **external dependency:** `@up201905892/ui` 1.0.0 available on the DesignSystem GitHub Release v1.0.0 (D12) — **met** (the release exists and its tarballs download without authentication).
+  - *Previous wording, kept for the record (superseded 2026-12-25 by D12):* "`@up201905892/ui` published on npm (Design System project). This task stays `Proposed` until the package is published. (Superseded 2026-12-14: João approved the task ahead of the publication; it is `Planned`, but the developer only starts it when KB-030 is `Done` **and** `npm view @up201905892/ui version` returns a published version. Until then the external dependency counts as not satisfied, like an unfinished task dependency.)"
 - **Estimate:** M
 
-**Goal:** Replace the minimal local components with the published design-system library so the app gets a consistent, accessible visual identity.
+**Goal:** Replace the minimal local components with the design-system library (distributed as GitHub Release tarballs, D12) so the app gets a consistent, accessible visual identity.
+
+**Package source (D12):**
+- ui: `https://github.com/up201905892/DesignSystem/releases/download/v1.0.0/up201905892-ui-1.0.0.tgz`
+- icons: `https://github.com/up201905892/DesignSystem/releases/download/v1.0.0/up201905892-icons-1.0.0.tgz`
+- `ui` depends on `@up201905892/icons` `^1.0.0`, which is not on the npm registry, so it is resolved through a pnpm override. Overrides go in **`pnpm-workspace.yaml` under `overrides:`** (pnpm 10 workspace settings; the file is already copied by the `Dockerfile` before `pnpm install`, so the Render build sees it). Not in root `package.json` `pnpm.overrides`.
+- `@up201905892/tokens` is bundled into `ui`'s `dist/styles.css`; it is not installed.
 
 **Acceptance criteria:**
-- [ ] `@up201905892/ui` installed at an exact published version, with its tokens/theme applied.
+- [ ] `apps/web/package.json` lists `"@up201905892/ui"` with the ui tarball URL above as its version specifier (no semver range, no registry version); `pnpm-workspace.yaml` has `overrides: { "@up201905892/icons": "<icons tarball URL>" }`; no `.npmrc` registry or auth token is added for `@up201905892`.
+- [ ] `pnpm-lock.yaml` records both `@up201905892/ui` and `@up201905892/icons` resolved from their tarball URLs with an `integrity` hash, and the override appears in the lockfile's `overrides` section.
+- [ ] `pnpm install --frozen-lockfile` succeeds from a clean clone with no registry token or npm login (as in CI), and `docker build .` from the root `Dockerfile` (the Render build) succeeds with the same lockfile; the development entry records both commands and their result.
+- [ ] `@up201905892/ui/styles.css` is imported exactly once, in the web entry (`apps/web/src/main.tsx` or equivalent), and the library's theme (tokens bundled in that stylesheet) is applied; no separate tokens package is installed. `react`/`react-dom` versions in `apps/web` satisfy the peer range `^18 || ^19` with no peer-dependency warnings for them.
+- [ ] Upgrade procedure documented in `docs/` or the README (e.g. a short "Design system package" section in `README.md`): a new version means changing **both** URLs (ui in `apps/web/package.json`, icons in the `pnpm-workspace.yaml` override) and running `pnpm install`; and if the packages later reach npm, switching back is only replacing both URLs with a semver range (and removing the override).
+- [ ] Every local component in `apps/web/src/components/` that has a library equivalent is removed and its usages migrated; no duplicate implementations remain.
 - [ ] Every local component in `apps/web/src/components/` that has a library equivalent is removed and its usages migrated; no duplicate implementations remain.
 - [ ] Components missing from the library are not fully reimplemented; each one is listed in "Decisions for João" in the daily log as a request to the Design System project.
 - [ ] All existing unit, E2E and axe tests pass (only selectors may change); web bundle size before/after recorded in the development entry.
 - [ ] Accessibility re-audit of the library components (open item O4 of `docs/accessibility-audit.md`): `e2e/accessibility.spec.ts` (axe sweep of every route and the keyboard-only path) passes, the target-size check of KB-047 passes if KB-047 is Done, and the audit file gets a dated "Re-audit after `@up201905892/ui`" section listing each replaced component with its result; O4 is marked closed with this task's ID. Any A/AA failure caused by a library component is reported as a request to the Design System project in "Decisions for João", not patched locally.
-- [ ] Common criteria: G1, G9, U3, U4, U9, U10.
+- [ ] Common criteria: G1, G9 (the tarball URL plus lockfile integrity is the pin for `@up201905892/ui` and `@up201905892/icons`; the `@radix-ui/*` dependencies come from npm through the lockfile), U3, U4, U9, U10.
 
 **Required tests:**
 - Unit: existing suites pass.
 - API: n/a.
 - E2E: full suite plus axe on every main page.
 - Accessibility: keyboard regression of dialogs, menus, selects and keyboard drag and drop.
+- Install: `pnpm install --frozen-lockfile` from a clean clone without any npm token, and `docker build .` (results in the development entry).
 
-**Out of scope:** new features, changes to the library itself.
+**Out of scope:** new features, changes to the library itself, publishing the packages to npm, editing `CLAUDE.md` (it still says "once it is published on npm"; updating that wording is João's call, see the note in D12).
 
 **History:**
 - 2026-10-21 · planner · created as Proposed
 - 2026-11-26 · planner · spec revised from João's answer on the KB-030 follow-ups (approvals.md, 2026-11-26: "O4 after KB-027"): added the accessibility re-audit criterion (O4) and the dependency KB-030 (the audit file and sweep spec come from it; no cycle) · stays Proposed (still waits for `@up201905892/ui` on npm)
 - 2026-12-15 · planner · Proposed → Planned · approved by João (approvals.md, 2026-12-14); the external dependency is not lifted by the approval: the developer must confirm `@up201905892/ui` is published on npm (and KB-030 is Done) before starting, otherwise the task is skipped as blocked
+- 2026-12-25 · planner · Planned → Proposed · revised: GitHub Release tarballs instead of npm (João, 2026-12-25); awaits approval
 
 ### KB-028 · Performance with 500+ cards
 
