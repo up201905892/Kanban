@@ -1069,3 +1069,25 @@ Entry template:
 - **New dependencies (G9):** none
 - **Notes for the tester:** the getter relies on dnd-kit droppable rects of the first and last tiles, verified only in the E2E (real layout); jsdom cannot cover it. Not covered by an automated test: Home/End after moving the card to another column with ArrowRight (the getter uses the card's current column from the drag layout). Suggestion for the planner: none.
 - **Blocker:** none
+
+### KB-032 · README with demo
+
+**Iteration 1 — 2026-12-29**
+
+- **Status at the end:** Ready for test
+- **What was done:**
+  - `pnpm db:seed:demo` (`apps/api/src/cli/seed-demo.ts`, logic in `apps/api/src/seed/demo.ts`): refuses `NODE_ENV=production` (exit 2). Creates users `alice@demo.example` (owner) and `bob@demo.example` (member), workspace "Demo workspace", project DEMO with five columns and 16 cards, a closed "Sprint 1" (31 committed, 26 completed, one card returned to the backlog and planned in sprint 2) and an active "Sprint 2" (started 6 days ago, one card added after the start). Card activity (`created`, `sprint_added`, `sprint_removed`, `moved`) and sprint events (`sprint_started`, `sprint_closed`) are written with backdated timestamps, so the burndown and velocity endpoints return real data. Dates are relative to the day it runs. Idempotent: if the demo workspace already exists nothing changes.
+  - New `README.md`: what it is, features, screenshots with alt text, a text description of the collaboration demo, architecture diagram (web / api / WebSocket / PostgreSQL, authority split), local setup with the project commands, test strategy, links to the ADRs, `docs/deployment.md`, the other docs and the workflow records, and a "Live demo" line for João. The previous README (the workflow kit installation notes) was kept as `docs/workflow-kit.md` and is linked from the README.
+  - `scripts/capture-readme-media.mjs`: Playwright script that logs in as the two demo users and writes the screenshots (and one WebM per browser) to `docs/media/`. Run once through the Playwright web servers to produce the committed screenshots: `board.png`, `card.png`, `backlog.png`, `reports.png`.
+- **Changed files:** `README.md`, `docs/workflow-kit.md`, `docs/media/board.png`, `docs/media/card.png`, `docs/media/backlog.png`, `docs/media/reports.png`, `package.json`, `apps/api/src/seed/demo.ts`, `apps/api/src/seed/demo.test.ts`, `apps/api/src/cli/seed-demo.ts`, `scripts/capture-readme-media.mjs`
+- **Migrations:** none
+- **Commit(s):** `2f3d8e5`
+- **Tests written by the developer:** API (`apps/api/src/seed/demo.test.ts`, 4): seed content (2 users, 1 project, closed + active sprint, 3 sprint events), runs twice without duplicates, burndown and velocity endpoints return real data for the seeded sprints, the CLI exits with code 2 under `NODE_ENV=production` and creates nothing.
+- **Local checks:** build ok · lint ok · typecheck ok · test ok (web 379, api 548, root 18) · test:e2e not run (the task requires no E2E tests).
+- **New dependencies (G9):** none
+- **Acceptance criteria not fully met (honest status):**
+  - **GIF of two browsers:** not produced. The environment has no `ffmpeg` or image encoder and installing one needs network access or a new dependency. The script records one WebM per browser, and the README says the GIF is not in the repository yet, with a text description of the demo. João (or a later task) can run the script and `ffmpeg -i docs/media/collaboration-alice.webm -vf "fps=8,scale=960:-1" docs/media/collaboration.gif`, then replace the README paragraph with the image. The recordings were not committed (1.3 MB each, one browser per file).
+  - **"Every command verified on a clean clone":** not done as a clean clone. Verified in this environment: `pnpm install` state, `pnpm db:migrate` (already applied), `pnpm db:seed:demo` (twice), `pnpm dev` servers (through the Playwright web servers), `pnpm build`, `lint`, `typecheck`, `test`. Not verified: `pnpm db:up`, `pnpm db:down` and `docker compose` (no Docker in this environment), and `pnpm test:e2e:setup` (needs network). `cp .env.example .env` is documented but untested.
+  - The screenshots show the sandbox's current date and the plain local components.
+- **Notes for the tester:** run `pnpm db:seed:demo` twice on a migrated database and open the reports page of the demo project (burndown and velocity should have data). Check the README commands where Docker is available. Suggestion for the planner: a small follow-up task to add the GIF (needs ffmpeg or an encoder dependency) and to verify the README on a clean clone with Docker; the seed password is public and fake by design.
+- **Blocker:** none for the code; the two items above stay open.
