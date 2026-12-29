@@ -1808,3 +1808,34 @@ Neither has an exception in the criteria (only the local `docker run` step does)
 
 **Observations (not failures):**
 1. The "empty target column" Home/End case (no card to go over: nothing happens) is covered only by the unit test, not by an E2E.
+
+## KB-032 · README with demo
+
+**Report 1 — 2026-12-29 — Failed**
+
+- **Commits tested:** `2f3d8e5` (with record commit `dc68b9d`; both in `develop` history, working tree clean). PostgreSQL available. Tester test commits: none.
+
+| Check | Command or method | Result |
+| --- | --- | --- |
+| Build | `pnpm build` | ✔ |
+| Lint | `pnpm lint` | ✔ |
+| Types | `pnpm typecheck` | ✔ |
+| Unit and API | `pnpm test` (web 379, api 548, root 18, all green) | ✔ |
+| E2E | `pnpm test:e2e` (69 passed) | ✔ |
+| Database | No migration in this task; the seed is covered by `demo.test.ts` | n/a |
+
+**Acceptance criteria:**
+- [x] `pnpm db:seed:demo` refuses `NODE_ENV=production`, creates two users, a project, a closed and an active sprint with history: read `apps/api/src/cli/seed-demo.ts` (exit 2 before loading the config) and `apps/api/src/seed/demo.ts`; `demo.test.ts` checks the content, that the burndown and velocity endpoints return data, and that the production refusal creates nothing.
+- [ ] README content: **not met.** Present: what it is, features, screenshots with alt text, architecture diagram, local setup, test strategy, links to the five ADRs, `docs/deployment.md` and `docs/workflow/`, a "Live demo" line. **Missing: the GIF of two browsers collaborating** (the README says it is not in the repository; only a text description exists). In addition, the alt text of `docs/media/board.png` (README line 11) says "Two browsers on the same board", but the image is a single-browser screenshot.
+- [ ] Every command in the README is verified on a clean clone: **not met.** The developer did not use a clean clone and did not verify `pnpm db:up`, `pnpm db:down`, `docker compose`, `pnpm test:e2e:setup` or `cp .env.example .env`. This environment has no Docker and no network, so the tester cannot verify it either.
+- [x] Common criteria G1: all checks green.
+
+**Required tests:** API (seed twice without errors, refuses production): present and meaningful. Unit and E2E n/a. Accessibility: images have alt text (but see failure 3); the text description of the GIF exists but the GIF does not.
+
+**Failures:**
+1. The two-browser collaboration GIF is missing (criterion 2). Files: `/home/runner/work/Kanban/Kanban/README.md` (lines 11-13), `/home/runner/work/Kanban/Kanban/docs/media/`.
+2. README commands are not verified on a clean clone (criterion 3). Needs an environment with Docker and network.
+3. The alt text of `board.png` in `README.md` line 11 describes two browsers, which the image does not show. Fix the alt text or use the real GIF.
+
+**Observations (not failures):**
+1. The developer reported both open items honestly. The seed, README text and tests are sound; only the unmet criteria block the pass. The planner may split the GIF and the clean-clone check into a follow-up task for an environment with ffmpeg, Docker and network, or João may relax the criteria.
