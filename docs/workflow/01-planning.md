@@ -34,7 +34,7 @@ Statuses: `Proposed` → `Planned` → `In development` → `Ready for test` →
 | KB-024 | Card activity history | Reports and history | Medium | KB-013, KB-015 | Done |
 | KB-025 | Sprint burndown | Reports and history | Medium | KB-022 | Done |
 | KB-026 | Velocity of recent sprints | Reports and history | Low | KB-023 | Done |
-| KB-027 | Adopt `@up201905892/ui` and replace local components | Design system | Medium | KB-004, KB-030, external: `@up201905892/ui` 1.0.0 available on the DesignSystem GitHub Release v1.0.0 (met) | Proposed |
+| KB-027 | Adopt `@up201905892/ui` and replace local components | Design system | Medium | KB-004, KB-030, external: `@up201905892/ui` 1.0.0 available on the DesignSystem GitHub Release v1.0.0 (met) | Planned |
 | KB-028 | Performance with 500+ cards | Quality and delivery | Medium | KB-018 | Done |
 | KB-029 | End-to-end collaboration suite (two browsers) | Quality and delivery | Medium | KB-009, KB-021, KB-023, KB-034, KB-038, KB-039 | Done |
 | KB-030 | Accessibility audit and fixes | Quality and delivery | Medium | KB-020, KB-021, KB-024, KB-025 | Done |
@@ -278,6 +278,7 @@ Lines from `approvals.md` already handled by the planner (prevents applying the 
 | 2026-12-14 | Approve | KB-027, KB-030, KB-031, KB-044 to KB-049 (KB-027 still waits for `@up201905892/ui` on npm; KB-044 and KB-045 wait for João's manual results) | 2026-12-15 |
 | 2026-12-14 | Answer | KB-031 (ignore the 2026-11-26 placeholders; image build, app check and backup drill are reported in KB-045; recorded in KB-031 and KB-045) | 2026-12-15 |
 | 2026-12-16 | Answer | KB-031 (image build on Render ok, app works, migrations via a Docker Command override after `P1001` from João's machine, backup drill not done; recorded in D4, KB-031 and KB-045; no status changes; deployed commit and override removal asked back to João) | 2026-12-16 |
+| 2026-12-25 | Approve | KB-027 (revision: install `@up201905892/ui` and `@up201905892/icons` from the DesignSystem GitHub Release v1.0.0 tarballs, D12) | 2026-12-29 |
 
 Note: the first row of the `approvals.md` table (`YYYY-MM-DD · Approve · KB-001 to KB-008`, in italics) is the usage example, not a decision; it is not applied. KB-001 to KB-004 and KB-010 were approved in the conversation on 2026-10-24.
 
@@ -1313,6 +1314,7 @@ Task template (copy for each new task):
 - 2026-11-26 · planner · spec revised from João's answer on the KB-030 follow-ups (approvals.md, 2026-11-26: "O4 after KB-027"): added the accessibility re-audit criterion (O4) and the dependency KB-030 (the audit file and sweep spec come from it; no cycle) · stays Proposed (still waits for `@up201905892/ui` on npm)
 - 2026-12-15 · planner · Proposed → Planned · approved by João (approvals.md, 2026-12-14); the external dependency is not lifted by the approval: the developer must confirm `@up201905892/ui` is published on npm (and KB-030 is Done) before starting, otherwise the task is skipped as blocked
 - 2026-12-25 · planner · Planned → Proposed · revised: GitHub Release tarballs instead of npm (João, 2026-12-25); awaits approval
+- 2026-12-29 · planner · Proposed → Planned · approved by João (approvals.md, 2026-12-25): revision approved, install `@up201905892/ui` and `@up201905892/icons` from the DesignSystem GitHub Release v1.0.0 tarballs (D12); dependencies KB-004 and KB-030 are Done and the external dependency (the release) is met, so the task is ready for development
 
 ### KB-028 · Performance with 500+ cards
 
@@ -1482,6 +1484,9 @@ Task template (copy for each new task):
 - 2026-12-15 · tester · Ready for test → In test · testing started
 - 2026-12-15 · tester · In test → Passed · report 2: all checks green, criteria verified; `Bash(railway *)` in João's `.claude/settings.json` accepted as a known exception and flagged
 - 2026-12-16 · planner · Passed (no status change) · João's Answer KB-031 (approvals.md, 2026-12-16) recorded: image build on Render ok; app works (sign-up and workspaces); migrations applied by a Docker Command override on `kanban` (`sh -c "node node_modules/prisma/build/index.js migrate deploy && exec node dist/server.js"`) because the image he deployed did not run them and `prisma migrate deploy` from his machine failed with `P1001`; backup drill not done (KB-045). The current `Dockerfile` (`CMD ["node", "dist/start.js"]`) and `apps/api/src/start.ts` do run `prisma migrate deploy` before listening, so the report most likely comes from a deploy of a commit before e5e7b40 (KB-031's revision); asked back to João: which commit was deployed. No change to KB-031's criteria or status. If a deploy of e5e7b40 or later with the override removed still does not apply migrations, that is a defect and the planner proposes a fix task. The override bypasses the start entry and contradicts `docs/deployment.md` ("leave the start command empty"); recommendation to João: remove it once a commit with e5e7b40 is live and check the deploy log for the start entry's migration output
+- 2026-12-29 · finisher · Passed → Ready for test · production code under apps/web/src changed after the tested commit e5e7b40 (KB-046 e2a5d4b, KB-047 133108c, KB-048 e43d268, KB-049 eefdf14; none in KB-031 files), so the entry check requires a new test; the `Bash(railway *)` exception is already gone from `.claude/settings.json`
+- 2026-12-29 · tester · Ready for test → In test · testing started (report 3)
+- 2026-12-29 · tester · In test → Passed · report 3: all checks green (69 E2E), no KB-031 file changed since e5e7b40, Railway leftovers criterion now fully met
 
 ### KB-032 · README with demo
 

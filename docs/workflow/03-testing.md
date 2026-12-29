@@ -1630,6 +1630,36 @@ Neither has an exception in the criteria (only the local `docker run` step does)
 2. Render-specific facts cannot be checked offline: the Blueprint field names (notably `autoDeployTrigger: checksPass`), the free-plan sleep time (about 15 minutes), the database expiry (30 days) and `TRUST_PROXY=1` for Render's proxy. They are marked "check the current plan page" in `docs/deployment.md`, and KB-045 and the first Blueprint apply will confirm them.
 3. A real SIGTERM while `prisma migrate deploy` runs is tested only with an injected signal source; the behaviour is simple (child killed, exit 1) and the process-level cases required by the specification all pass.
 
+**Report 3 — 2026-12-29 — Passed** (retest requested by the finisher: production code under `apps/web/src` changed after `e5e7b40`, and the Railway entry left `.claude/settings.json`)
+
+- **Commit tested:** `HEAD` (`f8a6b62`) of `develop`, which contains `e5e7b40` and record commit `ee3563f`. No file of KB-031 changed since `e5e7b40`: `git diff e5e7b40 HEAD --stat -- Dockerfile render.yaml .env.example docs/deployment.md apps/api packages/shared` is empty. The only uncommitted change was the Planning status update (including the planner's earlier edits of the same day). PostgreSQL available. Tester test commits: none.
+
+| Check | Command or method | Result |
+| --- | --- | --- |
+| Build | `pnpm build` | ✔ |
+| Lint | `pnpm lint` | ✔ |
+| Types | `pnpm typecheck` | ✔ |
+| Unit and API | `pnpm test` (shared 215, web 379, api 544, root 18, all green; includes `migrate.test.ts`, `render-blueprint.test.ts`, `deploy.test.ts`, the start-entry cases of `process-shutdown.integration.test.ts`) | ✔ |
+| E2E | `pnpm test:e2e` (69 passed, 2.8 min, includes `@smoke`; Vite `ECONNRESET` proxy messages in the log are socket closes during reconnect tests, no failures) | ✔ |
+| Database | No schema change since report 2. `prisma migrate reset --force` not run (Prisma's consent guard in unattended runs, as in report 2; not worked around); the start-entry test applies all migrations to an empty scratch database. | ✔ |
+| Docker | Out of scope (KB-045); not run | n/a |
+| Accessibility | No UI change in this task | n/a |
+
+**Acceptance criteria:** all criteria were verified in report 2 against `e5e7b40`; none of the files they cover changed, and the same tests were re-run green. Re-checked now:
+- [x] Dockerfile, `.dockerignore`, migrations at start with `node` keeping the signal, process-level tests, `render.yaml`, no deploy workflow, hardening, `TRUST_PROXY`, dummy hash, `docs/deployment.md`, ADR 0005: unchanged files, covered by the green `pnpm test` (start entry, Blueprint, static serving, SPA fallback, A1 404, headers, rate-limit buckets).
+- [x] **No Railway leftovers (previously partial):** `grep -rilI railway .` (excluding `node_modules`, `.git`, build output, Playwright output; dot-directories included) finds only `CHANGELOG.md` (line 15, history of the first release), `docs/adr/0005-deployment-topology.md` (line 30, inside "Alternatives considered"), and `docs/workflow/*` (planning, development, testing, approvals, daily log). All are allowed exceptions of the criterion. `.claude/settings.json` has no match any more (`grep -c railway` gives 0), `.github/` has none. Criterion fully met.
+- [x] Verification without Docker: the production layout and `@smoke` run from report 2 were not repeated by hand, because the API, Dockerfile and static serving are byte-identical; the web build changed, and `pnpm build` plus the `@smoke` spec inside the green `pnpm test:e2e` and `deploy.test.ts` (serves the built web layout) cover it.
+- [x] Common criteria G1, G6, G7, G9: all checks green; documentation unchanged and consistent.
+
+**Required tests:** all present, assert the requested behaviour and are not trivial (see report 2). Accessibility n/a.
+
+**Failures:** none.
+
+**Observations (not failures):**
+1. The Dockerfile comment on line 29 still says "pre-deploy `prisma migrate deploy`" (cosmetic, noted in report 2).
+2. Render-specific facts (Blueprint field names, free-plan sleep and database expiry, `TRUST_PROXY=1`) remain unverifiable offline; KB-045 and João's Blueprint apply confirm them.
+3. João's live Docker Command override (Planning, 2026-12-16) is not a defect of this task; it is tracked there.
+
 ## KB-046 · Say that the card no longer exists after a 404 on a move
 
 **Report 1 — 2026-12-16 — Failed**
