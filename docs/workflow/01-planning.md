@@ -38,7 +38,7 @@ Statuses: `Proposed` → `Planned` → `In development` → `Ready for test` →
 | KB-028 | Performance with 500+ cards | Quality and delivery | Medium | KB-018 | Done |
 | KB-029 | End-to-end collaboration suite (two browsers) | Quality and delivery | Medium | KB-009, KB-021, KB-023, KB-034, KB-038, KB-039 | Done |
 | KB-030 | Accessibility audit and fixes | Quality and delivery | Medium | KB-020, KB-021, KB-024, KB-025 | Done |
-| KB-031 | Deploy preparation for Render | Quality and delivery | Medium | KB-017, KB-037 | Passed |
+| KB-031 | Deploy preparation for Render | Quality and delivery | Medium | KB-017, KB-037 | Done |
 | KB-032 | README with demo | Quality and delivery | Medium | KB-028, KB-031 | Planned |
 | KB-033 | Close real-time sockets on logout, session expiry and resource deletion | Real time | Medium | KB-016 | Done |
 | KB-034 | Bump card versions when positions are respaced | Board | High | KB-012, KB-015 | Done |
@@ -1487,6 +1487,7 @@ Task template (copy for each new task):
 - 2026-12-29 · finisher · Passed → Ready for test · production code under apps/web/src changed after the tested commit e5e7b40 (KB-046 e2a5d4b, KB-047 133108c, KB-048 e43d268, KB-049 eefdf14; none in KB-031 files), so the entry check requires a new test; the `Bash(railway *)` exception is already gone from `.claude/settings.json`
 - 2026-12-29 · tester · Ready for test → In test · testing started (report 3)
 - 2026-12-29 · tester · In test → Passed · report 3: all checks green (69 E2E), no KB-031 file changed since e5e7b40, Railway leftovers criterion now fully met
+- 2026-12-29 · finisher · Passed → Done · definition of done met: CHANGELOG entry updated from Railway to Render, `.env.example` and `docs/deployment.md` current, ADR 0005 updated, no new endpoints, no TODO, no secret; closing record in 04-done.md
 
 ### KB-032 · README with demo
 

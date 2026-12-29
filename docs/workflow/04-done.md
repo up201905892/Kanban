@@ -407,6 +407,15 @@ Entry template:
 - **Documentation:** no new endpoints, messages or environment variables; no ADR required; no migrations; no new dependencies
 - **Lessons:** suggestion for the planner: the empty-target-column Home/End case is covered only by the unit test, not by an E2E. No TODO found in the task's code; no secret found. Milestone "Board" reached.
 
+### KB-031 · Deploy preparation for Render — done on 2026-12-29
+
+- **Approving test report:** Report 3 (2026-12-29), commit f8a6b62 (contains e5e7b40, the KB-031 revision; the later commit only changes workflow records, and no production code changed after it). Report 1 (2026-11-23) Failed on the unrecorded image size and untested backup drill, which João's Change of 2026-11-26 moved to KB-045; report 2 (2026-12-15) Passed on the Render revision; report 3 re-tested after later `apps/web/src` changes and closed the Railway-leftovers criterion.
+- **Development iterations:** 2
+- **Delivered:** multi-stage `Dockerfile` (non-root, `CMD ["node","dist/start.js"]`), start entry `apps/api/src/start.ts` with `lib/migrate.ts` (runs `prisma migrate deploy` as a child, then the server in the same process so `node` keeps SIGTERM), `render.yaml` (service `kanban`, database `kanban-db`, one instance, health check `/health/ready`, `autoDeployTrigger: checksPass`), api static serving with SPA fallback, helmet and CSP, 1 MiB body limit, `TRUST_PROXY`, argon2 dummy-hash warm-up, `@smoke` E2E with `BASE_URL`, `docs/deployment.md` for Render, ADR 0005 updated. Tests: `config.test.ts`, `deploy.test.ts`, `migrate.test.ts`, `render-blueprint.test.ts`, process-level start-entry cases in `process-shutdown.integration.test.ts`.
+- **CHANGELOG:** "Added: The app is ready to deploy to Render's free plan as one Docker container ... (KB-031)." The earlier Railway wording of this line was replaced, because `railway.json` and the proposed workflow no longer exist.
+- **Documentation:** `.env.example` documents `TRUST_PROXY` and `WEB_DIST_DIR`; ADR 0005 (deployment topology) updated; `docs/deployment.md` rewritten; no new endpoints or real-time messages, so `docs/api.md` is unchanged; no migrations; one new dev dependency (`yaml`, for the Blueprint test)
+- **Lessons:** the Docker image build and size, the container smoke, the Render `TRUST_PROXY` check and the `pg_dump`/`pg_restore` drill are left to KB-045 (João). João's live Docker Command override on `kanban` (Planning, 2026-12-16) bypasses the start entry and is tracked there; remove it once a commit with e5e7b40 is live. Cosmetic: the Dockerfile comment on line 29 still says "pre-deploy `prisma migrate deploy`". Render-specific facts (Blueprint field names, sleep time, 30-day database expiry) are unverified offline. No TODO found in the task's code; no secret found (`render.yaml` has no literal secrets). Milestone "Quality and delivery" not reached (KB-032, KB-044, KB-045 and others are still open).
+
 ## Milestones
 
 <!-- The finisher records here when an MVP phase is fully Done (e.g. "Foundations done — 2026-11-04"). -->
