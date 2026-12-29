@@ -20,6 +20,7 @@
     "db:down": "docker compose down",
     "db:migrate": "pnpm --filter @kanban/api exec prisma migrate deploy",
     "db:seed:large": "pnpm --filter @kanban/api exec tsx src/cli/seed-large.ts",
+    "db:seed:demo": "pnpm --filter @kanban/api exec tsx src/cli/seed-demo.ts",
     "db:migrate:dev": "pnpm --filter @kanban/api exec prisma migrate dev"
   },
   "devDependencies": {
