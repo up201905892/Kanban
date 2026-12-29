@@ -16,6 +16,19 @@ Template:
 - **Next step:** …
 -->
 
+## 2026-12-29
+
+- **Decisions for João:**
+  - **KB-027 is blocked (the autonomous run has no network):** it must download the `@up201905892/ui` and `@up201905892/icons` tarballs from `github.com` (and `objects.githubusercontent.com`) so `pnpm install` can write the lockfile hashes. Either allow those hosts for the daily run, or run `/daily` interactively. KB-027 stays `Planned`. The spec also has two identical "no duplicate implementations" criteria; the planner can remove one.
+  - **KB-032 is `Failed` (report 1); two open criteria cannot be met by agents here:** (1) the two-browser GIF needs `ffmpeg` (`scripts/capture-readme-media.mjs` records the WebM; its header has the ffmpeg command); (2) the clean-clone check of `pnpm db:up`/`db:down`, `test:e2e:setup` and `cp .env.example .env` needs Docker and network. Options: add `Change | KB-032` to `approvals.md` to move these two items to a follow-up task for you, or do them yourself. A third failure is trivial: the alt text of `board.png` says "two browsers" but the image is a single-browser shot. I did not retry the developer because the other two failures cannot be fixed in this environment.
+  - **Render deploy (carried over):** deploy a commit with e5e7b40 or later and remove the Docker Command override (KB-045 drill). Yours, not agent work: KB-044 and KB-045.
+- **Done:** KB-031 (after report 3 `Passed`)
+- **Tested:** KB-031 (Passed; the finisher had sent it back because web code changed since the last test), KB-032 (Failed: GIF missing, README commands not verified on a clean clone, misleading alt text)
+- **Developed:** KB-032 (Ready for test, then Failed); KB-027 not started (no network)
+- **Proposals awaiting approval:** none
+- **Rule violations found:** none. João's 2026-12-25 approval of KB-027 was applied (`Proposed` → `Planned`). The `railway` entry is gone from `.claude/settings.json`, which unblocked KB-031.
+- **Next step:** your decisions on KB-027 (network access) and KB-032 (follow-up split).
+
 ## 2026-12-25
 
 - **Decisions for João:** unchanged since 2026-12-24; nothing new in `approvals.md` (last line is 2026-12-16).
