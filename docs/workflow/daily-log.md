@@ -16,6 +16,19 @@ Template:
 - **Next step:** …
 -->
 
+## 2026-12-30
+
+- **Decisions for João:** unchanged since 2026-12-29; nothing new in `approvals.md` (last line is 2026-12-25).
+  - **KB-027 (`Planned`) is still blocked:** the run has no network access (`curl` to `github.com` needs approval, which an autonomous run cannot get). Allow `github.com` and `objects.githubusercontent.com` for the daily run, or run `/daily` interactively.
+  - **KB-032 (`Failed`, report 1):** the GIF needs `ffmpeg`, which is not installed here. The clean-clone check needs Docker and network. Add `Change | KB-032 | ...` to `approvals.md` to move those two items to a follow-up task for you, or do them yourself. The `board.png` alt text ("two browsers") is also wrong, and is a trivial fix once the other items are settled.
+  - **Render deploy (carried over):** deploy a commit with e5e7b40 or later and remove the Docker Command override. Yours, not agent work: KB-044 and KB-045.
+- **Done:** none
+- **Tested:** none (nothing was `Ready for test`)
+- **Developed:** none (KB-027 blocked by network; KB-032 waits on your decision)
+- **Proposals awaiting approval:** none (the MVP backlog is exhausted; the planner was not run)
+- **Rule violations found:** none. The working tree was clean.
+- **Next step:** your decisions on KB-027 (network) and KB-032 (follow-up split).
+
 ## 2026-12-29
 
 - **Decisions for João:**
