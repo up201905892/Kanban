@@ -31,7 +31,6 @@
       "Bash(flyctl *)",
       "Bash(fly *)",
       "Bash(vercel *)",
-      "Bash(railway *)",
       "Bash(render *)",
       "Read(/.env)",
       "Read(/**/.env)",

@@ -1,82 +1,124 @@
-# Workflow kit — Kanban with Claude Code
+# Kanban
 
-The same workflow as the Design System (four phases, four agents, an autonomous daily cycle), adapted to a full-stack app with a database and real time. Everything in this kit is in English.
+An agile project management tool: a kanban board, sprint planning, burndown and velocity charts, and real-time collaborative editing. People on the same board see each other, see cards move as they move, and edit a card description together.
 
-```
-Planning ──► Development ──► Testing ──► Done
-(planner)    (developer)     (tester)    (finisher)
-    ▲              ▲             │
-    │              └── Failed ◄──┘
-approvals.md
-  (João)
-```
+**Live demo:** _to be filled in after the first deploy (see [docs/deployment.md](docs/deployment.md))._
 
-## Contents
+This is also a portfolio project about process. Every line was planned, built, tested and closed through a four-phase workflow run by AI agents (planner, developer, tester, finisher) with one human approving the plan. The full records are in [docs/workflow/](docs/workflow/).
 
-| Path | Purpose |
+## Collaboration in two browsers
+
+![Two browsers on the same board: avatars in the board header show who else is online, and a card moved in one browser moves in the other.](docs/media/board.png)
+
+Text description of the demo: two people open the same project. Each sees the other's avatar and connection status ("Connected") in the board header. When one person moves a card, creates a card or edits a card, the other person's board updates within a few seconds without a reload. Two people can type in the same card description at once; Yjs merges the edits, and edits made while offline are merged when the connection returns. An animated GIF of this session is not in the repository yet; `scripts/capture-readme-media.mjs` records one video per browser (see [Screenshots and media](#screenshots-and-media)).
+
+## Features
+
+- Accounts, workspaces, invite links and three roles (owner, member, viewer), enforced on the server in every route.
+- Projects with a kanban board: columns, cards, labels, assignee, priority, estimate and a Markdown description.
+- Drag and drop between columns, and the same with the keyboard (pick up, move, drop, jump to a column, Home and End), announced to screen readers.
+- Real time: live board updates, presence (who is on the board and who is editing a card), collaborative card descriptions, reconnection and offline edits.
+- Backlog and sprint planning, starting and closing sprints.
+- Burndown for the active sprint and velocity of recent sprints, each with a table alternative.
+- Card activity history.
+- Boards with 500+ cards stay responsive (virtualized columns; see [docs/performance.md](docs/performance.md)).
+- Accessibility audit and fixes ([docs/accessibility-audit.md](docs/accessibility-audit.md)).
+
+## Screenshots
+
+| Board | Card |
 | --- | --- |
-| `CLAUDE.md` | Project and workflow rules; Claude Code reads it in every session |
-| `INITIAL-PROMPT.md` | The prompt for the first session (create the backlog with you) |
-| `.claude/agents/` | The four agents: `planner`, `developer`, `tester`, `finisher` |
-| `.claude/skills/daily/SKILL.md` | The daily cycle (`/daily` by hand, `/daily autonomous` on the schedule) |
-| `.claude/settings.json` | Permissions: what the agents can and cannot do |
-| `.github/workflows/daily.yml` | The daily schedule (weekdays, 09:23 UTC) |
-| `.github/workflows/ci.yml` | Independent checks: build, lint, types, migrations, tests, E2E |
-| `.github/workflows/claude.yml` | Answers `@claude` mentions in issues and pull requests |
-| `.github/workflows/claude-code-review.yml` | Reviews pull requests with inline comments |
-| `docs/workflow/01-planning.md` … `04-done.md` | The four records |
-| `docs/workflow/approvals.md` | Your decisions (only you edit it) |
-| `docs/workflow/daily-log.md` | Summary of each day |
+| ![The board of the demo project: columns Backlog, To do, In progress, Review and Done with cards that show a key, title, assignee, priority and points.](docs/media/board.png) | ![A card open in a dialog with its fields and the collaborative description.](docs/media/card.png) |
 
-## Differences from the Design System
+| Backlog and sprints | Reports |
+| --- | --- |
+| ![The backlog page listing the active sprint and the backlog with their cards and points.](docs/media/backlog.png) | ![The reports page: the burndown line chart of the active sprint against the ideal line, and the velocity bar chart of closed sprints.](docs/media/reports.png) |
 
-| | Design System | Kanban |
-| --- | --- | --- |
-| IDs | `DS-XXX` | `KB-XXX` |
-| Daily command | `/diario` | `/daily` |
-| Records | Portuguese names | English names (`01-planning.md`, `approvals.md`, `daily-log.md`) |
-| Structure | library (`packages/ui`, tokens, icons) | `apps/web`, `apps/api`, `packages/shared` |
-| Tests | unit, axe, Storybook | unit, API, authorization, E2E, real time with two browsers |
-| Database | — | PostgreSQL as a service in GitHub Actions |
-| Closing a task | changeset, stories | CHANGELOG, `.env.example`, `docs/api.md`, ADR |
-| Blocked for agents | push, npm publish | push, publish, deploy, reading or editing `.env` |
-| Daily run | 06:47 UTC | 09:23 UTC |
+The UI uses minimal local components for now; adopting the `@up201905892/ui` design system is planned work (KB-027).
 
-The workflows already include what you fixed in the Design System: `pnpm/action-setup` reads the version from `packageManager`, the build runs before typecheck, Chromium is installed through a script (`test:e2e:setup`), background tasks are disabled in the daily run, and the review accepts the bot-opened pull request.
+## Architecture
 
-## Installation
+```
+ Browser (apps/web)                      apps/api (one Node process)                PostgreSQL
+ React + TanStack Query                  Fastify
+ dnd-kit, Recharts          REST         ┌──────────────────────────┐   Prisma
+ ┌────────────────────┐  /api/*  JSON    │ modules/<domain>         │  ───────────►  users, workspaces,
+ │ features/<feature> │ ───────────────► │ routes, service, schema, │               projects, boards, cards,
+ │                    │ ◄─────────────── │ authorization            │               sprints, activity
+ │                    │                  │                          │
+ │ Yjs doc per card   │  WebSocket       │ rooms (in memory)        │  snapshot +     y_documents,
+ │ + awareness        │  /ws/:room       │  board:<id>   presence + │  updates   ───► y_document_updates
+ │                    │ ◄──────────────► │               board      │
+ └────────────────────┘  y-protocols     │               events     │
+                                         │  card:<id>:description   │
+        packages/shared                  └──────────────────────────┘
+        Zod schemas and types used by both sides
+```
 
-1. **Repository:** create a new GitHub repository (e.g. `kanban`), outside OneDrive. Extract the zip and copy **the contents** of the `kanban-workflow` folder to the repository root. Check with `dir -Force` in PowerShell that `CLAUDE.md`, `.claude` and `.github` are at the root, and with `dir .github\workflows` that the four `.yml` files are there. Commit and push to `main`.
-2. **Claude GitHub App:** at [github.com/apps/claude](https://github.com/apps/claude) → **Configure** → add the new repository and save.
-3. **Secret:** in the new repository, *Settings → Secrets and variables → Actions → New repository secret*, name `CLAUDE_CODE_OAUTH_TOKEN`. Generate a token with `claude setup-token`.
-4. **Docker Desktop (local work only):** `winget install Docker.DockerDesktop`. GitHub Actions does not need it.
-5. **First session:** open Claude Code at the repository root, paste the text from `INITIAL-PROMPT.md`, answer the technical decisions and approve the tasks. Then `git push`.
-6. **First cycle:** *Actions → Daily cycle → Run workflow*.
-7. **Protect `main`:** *Settings → Branches* → require a pull request for `main`.
+Authority split (ADR 0004):
 
-## Day to day
+- **PostgreSQL is the authority for structured data** (columns, cards, fields, positions, sprints). Clients write it through the REST API. After each committed change the API pushes a board event over the WebSocket, so every other open board updates.
+- **Yjs is the authority for card descriptions and presence.** The description lives in a `Y.Text` in a per-card room; the server stores it in PostgreSQL (snapshot and updates) and projects the text into the `cards` table.
+- Card order uses fractional indexing (ADR 0001), so a move changes one row.
+- The API runs as a **single instance**: room state and the event buses are in memory (ADR 0004, section 10).
 
-Read the summary on the `develop → main` pull request, approve tasks in `docs/workflow/approvals.md` **on the `develop` branch**, and merge into `main` when a phase closes.
+Repository layout:
 
-## Subscription usage with two projects
+| Path | What it holds |
+| --- | --- |
+| `apps/web` | React + TypeScript + Vite front end |
+| `apps/api` | Fastify API, WebSocket rooms, Prisma schema and migrations |
+| `packages/shared` | Zod contracts and utilities used by web and api |
+| `e2e` | Playwright tests, including two browsers at once |
+| `docs` | ADRs, API reference, deployment, performance and accessibility notes, workflow records |
 
-Both cycles, plus the automatic pull request reviews, draw from the same Claude subscription limit. If it stops being enough for your other work:
+## Run it locally
 
-- lower "At most 2 tasks developed per run" to 1 in the `SKILL.md` of one project;
-- or run the Kanban cycle on alternate days: `cron: "23 9 * * 2,4"` (Tuesdays and Thursdays);
-- or limit the review to opened pull requests only (remove `synchronize` in `claude-code-review.yml`).
+Requirements: Node.js 22 or newer, pnpm 10 (the version is pinned in `package.json`), and Docker for the local PostgreSQL.
 
-## Deploy
+```sh
+pnpm install
+cp .env.example .env     # all values are fake; edit SESSION_SECRET (at least 32 characters)
+pnpm db:up               # local PostgreSQL (docker compose)
+pnpm db:migrate          # apply the Prisma migrations
+pnpm db:seed:demo        # optional: demo workspace with two users and sprint history
+pnpm dev                 # api on :3000 and web on :5173
+```
 
-Agents never deploy. The last MVP phase prepares a Dockerfile and a file in `docs/` with the proposed deploy workflow. You pick the service, create the secrets and copy the workflow into `.github/`.
+Open <http://localhost:5173>. After `pnpm db:seed:demo`, log in as `alice@demo.example` (owner) or `bob@demo.example` (member) with the password `demo-password-1234`. Use two browsers (or one normal and one private window), one for each user, to see the real-time features.
 
-## Security
+The demo seed creates a workspace with two users, a project with a board, a closed sprint (with its velocity) and an active sprint with a week of history, so the burndown and velocity charts show real data. Dates are relative to the day you run it. It is safe to run twice, and it refuses to run when `NODE_ENV=production`. `pnpm db:seed:large` creates a separate project with 600 cards for performance checks.
 
-Defined in `.claude/settings.json`:
+Other commands:
 
-- no push, branch switching, `reset` or `rebase`;
-- no package publishing or deploys (Fly, Vercel, Railway and Render CLIs blocked);
-- no reading or editing `.env` files;
-- no editing `CLAUDE.md`, `.claude/`, `.github/` or `approvals.md`.
+```sh
+pnpm build               # build every package (run before typecheck)
+pnpm lint                # ESLint + Prettier
+pnpm typecheck           # tsc --noEmit in every package
+pnpm test                # Vitest: unit and API (needs DATABASE_URL, a database whose name ends in _test)
+pnpm test:e2e:setup      # install the Playwright Chromium browser
+pnpm test:e2e            # Playwright (starts api + web)
+pnpm db:down             # stop the local PostgreSQL
+```
 
-The database credentials in the workflows are test-only and exist only during each run.
+## Test strategy
+
+- **Unit** (Vitest + Testing Library): pure rules (ordering, burndown, permissions), hooks and components.
+- **API** (Vitest + Fastify `app.inject` against a real PostgreSQL): every route, including authorization for each role, validation and the error format.
+- **Real time**: WebSocket integration tests for rooms, persistence, reconnection and closing sockets when access ends.
+- **End to end** (Playwright): user journeys, a two-browser collaboration suite, keyboard-only flows, axe accessibility checks and a 600-card board.
+- Every task also passes build, lint (zero warnings) and typecheck, and CI runs them on each change.
+
+## Documentation
+
+- Decisions (ADRs): [0001 ordering and conflicts](docs/adr/0001-ordering-and-conflict-handling.md), [0002 authentication and sessions](docs/adr/0002-authentication-and-sessions.md), [0003 authorization model](docs/adr/0003-authorization-model.md), [0004 real-time architecture](docs/adr/0004-real-time-architecture.md), [0005 deployment topology](docs/adr/0005-deployment-topology.md).
+- [API reference](docs/api.md)
+- [Deployment (Render)](docs/deployment.md)
+- [Performance with 500+ cards](docs/performance.md)
+- [Accessibility audit](docs/accessibility-audit.md)
+- [Changelog](CHANGELOG.md)
+- Workflow records: [planning](docs/workflow/01-planning.md), [development](docs/workflow/02-development.md), [testing](docs/workflow/03-testing.md), [done](docs/workflow/04-done.md), [daily log](docs/workflow/daily-log.md). How the workflow is set up: [docs/workflow-kit.md](docs/workflow-kit.md).
+
+## Screenshots and media
+
+The images in `docs/media/` come from the demo seed. To refresh them, start the app (`pnpm dev`), seed it (`pnpm db:seed:demo`) and run `node scripts/capture-readme-media.mjs` (needs `pnpm test:e2e:setup` once). It writes the screenshots and one WebM video per browser; `ffmpeg` can turn a video into a GIF, as described at the top of the script.
